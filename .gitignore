@@ -1,0 +1,35 @@
+# Gradle & Build
+.gradle/
+build/
+out/
+bin/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Minecraft / NeoForge Run Directories
+/run/
+/runs/
+/logs/
+/crash-reports/
+/saves/
+/config/
+/mods/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS / Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+scratch/

@@ -1,0 +1,126 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+    }
+    maven {
+        name = 'KotlinForForge'
+        url = 'https://thedarkcolour.github.io/KotlinForForge/'
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    mods {
+        vwm_compat {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+            loadedMods = [mods.vwm_compat]
+        }
+
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            loadedMods = [mods.vwm_compat]
+            programArgument '--nogui'
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+dependencies {
+    // Compile against the target mods and their required dependencies
+    compileOnly("maven.modrinth:vampirism:${vampirism_version}") { transitive = false }
+    compileOnly("maven.modrinth:factionapi:${factionapi_version}") { transitive = false }
+    compileOnly("maven.modrinth:just-another-witchery-remake:${jawr_version}") { transitive = false }
+    compileOnly("maven.modrinth:minecraft-comes-alive-reborn:${mca_version}") { transitive = false }
+    compileOnly("maven.modrinth:kotlin-for-forge:${kotlinforforge_version}") { transitive = false }
+    compileOnly("maven.modrinth:curios:${curios_version}") { transitive = false }
+    compileOnly("maven.modrinth:modonomicon:${modonomicon_modrinth_version}") { transitive = false }
+    compileOnly("maven.modrinth:lithostitched:${lithostitched_version}") { transitive = false }
+
+    // Load the same mods in the development client and server
+    localRuntime("maven.modrinth:vampirism:${vampirism_version}") { transitive = false }
+    localRuntime("maven.modrinth:factionapi:${factionapi_version}") { transitive = false }
+    localRuntime("maven.modrinth:just-another-witchery-remake:${jawr_version}") { transitive = false }
+    localRuntime("maven.modrinth:minecraft-comes-alive-reborn:${mca_version}") { transitive = false }
+    localRuntime("maven.modrinth:kotlin-for-forge:${kotlinforforge_version}") { transitive = false }
+    localRuntime("maven.modrinth:curios:${curios_version}") { transitive = false }
+    localRuntime("maven.modrinth:modonomicon:${modonomicon_modrinth_version}") { transitive = false }
+    localRuntime("maven.modrinth:lithostitched:${lithostitched_version}") { transitive = false }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def replaceProperties = [
+        minecraft_version_range: minecraft_version_range,
+        neo_version_range      : neo_version_range,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : mod_name,
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+        mod_authors            : mod_authors
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
