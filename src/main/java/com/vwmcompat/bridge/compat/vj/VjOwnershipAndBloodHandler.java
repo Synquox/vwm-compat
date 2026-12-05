@@ -1,0 +1,297 @@
+package com.vwmcompat.bridge.compat.vj;
+
+import com.vwmcompat.bridge.adapter.BridgeAdapters;
+import com.vwmcompat.bridge.config.VwmCompatConfig;
+import de.teamlapen.faction.api.event.PlayerFactionEvent;
+import de.teamlapen.faction.api.factions.IFactionPlayerHandler;
+import de.teamlapen.faction.common.core.FactionAttachments;
+import de.teamlapen.vampirism.api.VampirismFactions;
+import dev.sterner.witchery.content.block.crucible.BloodCrucibleBlockEntity;
+import dev.sterner.witchery.content.entity.LilithEntity;
+import dev.sterner.witchery.content.item.BottleOfBloodItem;
+import dev.sterner.witchery.content.item.wine_glass.WineGlassItem;
+import dev.sterner.witchery.core.api.event.AfflictionEvent;
+import dev.sterner.witchery.core.api.event.BloodEvent;
+import dev.sterner.witchery.core.api.event.RitualGlyphEvent;
+import dev.sterner.witchery.core.api.event.VampireAfflictionEvent;
+import dev.sterner.witchery.core.api.event.WerewolfAfflictionEvent;
+import dev.sterner.witchery.core.registry.WitcheryDataComponents;
+import dev.sterner.witchery.feature.affliction.vampire.VampirePlayerAttachment;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+public final class VjOwnershipAndBloodHandler {
+    private static final TagKey<Item> GARLIC_CROPS =
+            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "crops/garlic"));
+
+    // Stops the blood events we fire from being routed back into Vampirism again.
+    private static final ThreadLocal<Boolean> ROUTING_BLOOD = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    private static boolean isVampireOrHunter(Player player) {
+        return BridgeAdapters.vampirism().isVampirePlayer(player)
+                || BridgeAdapters.vampirism().isHunterPlayer(player);
+    }
+
+    @SubscribeEvent
+    public void onCheckAfflictionLevelUp(AfflictionEvent.CheckAfflictionLevelUp event) {
+        String type = event.getAfflictionType();
+        Player player = event.getPlayer();
+
+        // Vampirism owns player vampirism.
+        if ("vampire".equals(type) && VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()) {
+            event.preventLevelUp();
+            return;
+        }
+
+        // Vampires and hunters cannot also become werewolves.
+        if ("werewolf".equals(type)
+                && !VwmCompatConfig.ALLOW_VAMPIRE_WEREWOLF_HYBRID.get()
+                && isVampireOrHunter(player)) {
+            event.preventLevelUp();
+            player.sendOverlayMessage(
+                    Component.translatable("vwm_compat.message.werewolf_blocked_vampire")
+                            .withStyle(ChatFormatting.DARK_RED)
+            );
+        }
+    }
+
+    @SubscribeEvent
+    public void onWerewolfForceTransform(WerewolfAfflictionEvent.ForceTransform event) {
+        if (!VwmCompatConfig.ALLOW_VAMPIRE_WEREWOLF_HYBRID.get()
+                && isVampireOrHunter(event.getPlayer())) {
+            event.setCanceled(true);
+            event.getPlayer().sendOverlayMessage(
+                    Component.translatable("vwm_compat.message.werewolf_blocked_vampire")
+                            .withStyle(ChatFormatting.DARK_RED)
+            );
+        }
+    }
+
+    @SubscribeEvent
+    public void onCanJoinFaction(PlayerFactionEvent.CanJoinFaction event) {
+        if (VwmCompatConfig.ALLOW_VAMPIRE_WEREWOLF_HYBRID.get()) {
+            return;
+        }
+        Player player = event.getPlayerHandler().asEntity();
+        if (BridgeAdapters.jawr().isWerewolfPlayer(player)) {
+            event.setBehavior(PlayerFactionEvent.CanJoinFaction.Behavior.DENY);
+            player.sendOverlayMessage(
+                    Component.translatable("vwm_compat.message.vampire_blocked_werewolf")
+                            .withStyle(ChatFormatting.DARK_RED)
+            );
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        Player player = event.getEntity();
+        // Clear leftover JAWR vampire data so it does not tick a second time.
+        if (VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()
+                && BridgeAdapters.vampirism().isVampirePlayer(player)) {
+            var data = VampirePlayerAttachment.getData(player);
+            if (data.isVampire() && data.getLevel() > 0) {
+                VampirePlayerAttachment.setData(player, new VampirePlayerAttachment.Data());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onSunDamageApplied(VampireAfflictionEvent.SunDamageApplied event) {
+        if (VwmCompatConfig.PREVENT_DOUBLE_SUN_DAMAGE.get()
+                && BridgeAdapters.vampirism().isVampirePlayer(event.getPlayer())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onBloodHealing(VampireAfflictionEvent.BloodHealing event) {
+        if (VwmCompatConfig.SUPPRESS_JAWR_BLOOD_HEALING.get()
+                && BridgeAdapters.vampirism().isVampirePlayer(event.getPlayer())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onJawrDrinkBlood(VampireAfflictionEvent.DrinkBlood event) {
+        if (VwmCompatConfig.UNIFY_BLOOD_ECONOMY.get()
+                && BridgeAdapters.vampirism().isVampirePlayer(event.getVampire())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onBloodGain(BloodEvent.Gain event) {
+        if (ROUTING_BLOOD.get() || !VwmCompatConfig.UNIFY_BLOOD_ECONOMY.get()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof Player player) || !BridgeAdapters.vampirism().isVampirePlayer(player)) {
+            return;
+        }
+        int jawrAmount = event.getAmount();
+        if (jawrAmount > 0) {
+            int scaledBlood = Math.max(1, Math.round(jawrAmount / 15.0F));
+            ROUTING_BLOOD.set(Boolean.TRUE);
+            try {
+                BridgeAdapters.vampirism().modifyPlayerBlood(player, scaledBlood, 0.5F);
+            } finally {
+                ROUTING_BLOOD.set(Boolean.FALSE);
+            }
+        }
+        if (VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onBloodLoss(BloodEvent.Loss event) {
+        if (ROUTING_BLOOD.get() || !VwmCompatConfig.UNIFY_BLOOD_ECONOMY.get()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof Player player) || !BridgeAdapters.vampirism().isVampirePlayer(player)) {
+            return;
+        }
+        int jawrAmount = event.getAmount();
+        if (jawrAmount > 0) {
+            int scaledDrain = -Math.max(1, Math.round(jawrAmount / 15.0F));
+            ROUTING_BLOOD.set(Boolean.TRUE);
+            try {
+                BridgeAdapters.vampirism().modifyPlayerBlood(player, scaledDrain, 0.0F);
+            } finally {
+                ROUTING_BLOOD.set(Boolean.FALSE);
+            }
+        }
+        if (VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onRitualStart(RitualGlyphEvent.Start event) {
+        if (!VwmCompatConfig.ALLOW_VAMPIRE_WITCHCRAFT.get() && event.getPlayer() != null) {
+            if (isVampireOrHunter(event.getPlayer())) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+        // remove_curse is still allowed; the config decides whether it also cures vampirism.
+    }
+
+    @SubscribeEvent
+    public void onCureAfflictions(AfflictionEvent.CureAfflictions event) {
+        Player player = event.getPlayer();
+        if (!BridgeAdapters.vampirism().isVampirePlayer(player)) {
+            return;
+        }
+        if (VwmCompatConfig.ALLOW_JAWR_CURE_VAMPIRISM.get()) {
+            IFactionPlayerHandler handler = player.getData(FactionAttachments.FACTION_PLAYER_HANDLER);
+            if (handler.canLeaveFaction()) {
+                handler.leaveFaction(false);
+                event.markCured("vampirism:vampire");
+            }
+        } else {
+            player.sendOverlayMessage(
+                    Component.translatable("vwm_compat.message.jawr_cure_blocked")
+                            .withStyle(ChatFormatting.GOLD)
+            );
+        }
+    }
+
+    @SubscribeEvent
+    public void onLilithGarlicInteract(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof LilithEntity)) {
+            return;
+        }
+        Player player = event.getEntity();
+        if (!BridgeAdapters.vampirism().isVampirePlayer(player)) {
+            return;
+        }
+        if (event.getItemStack().is(GARLIC_CROPS) && VwmCompatConfig.ALLOW_JAWR_CURE_VAMPIRISM.get()) {
+            IFactionPlayerHandler handler = player.getData(FactionAttachments.FACTION_PLAYER_HANDLER);
+            if (handler.isInFaction(VampirismFactions.VAMPIRE) && handler.canLeaveFaction() && !player.level().isClientSide()) {
+                handler.leaveFaction(false);
+                event.getItemStack().consume(1, player);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onDrinkJawrBloodItem(LivingEntityUseItemEvent.Finish event) {
+        if (!VwmCompatConfig.UNIFY_BLOOD_ECONOMY.get() || !VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof Player player)
+                || player.level().isClientSide()
+                || !BridgeAdapters.vampirism().isVampirePlayer(player)) {
+            return;
+        }
+        ItemStack stack = event.getItem();
+        if (stack.getItem() instanceof BottleOfBloodItem) {
+            BridgeAdapters.vampirism().modifyPlayerBlood(player, 4, 0.6F);
+        } else if (stack.getItem() instanceof WineGlassItem
+                && stack.has(WitcheryDataComponents.INSTANCE.getBLOOD().get())) {
+            boolean chicken = Boolean.TRUE.equals(stack.get(WitcheryDataComponents.INSTANCE.getCHICKEN_BLOOD().get()));
+            BridgeAdapters.vampirism().modifyPlayerBlood(player, chicken ? 2 : 6, 0.6F);
+            ItemStack result = event.getResultStack().copy();
+            result.remove(WitcheryDataComponents.INSTANCE.getBLOOD().get());
+            result.remove(WitcheryDataComponents.INSTANCE.getCHICKEN_BLOOD().get());
+            result.remove(WitcheryDataComponents.INSTANCE.getVAMPIRE_BLOOD().get());
+            event.setResultStack(result);
+        }
+    }
+
+    @SubscribeEvent
+    public void onBloodCrucibleInteract(PlayerInteractEvent.RightClickBlock event) {
+        if (!VwmCompatConfig.UNIFY_BLOOD_ECONOMY.get() || !VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()) {
+            return;
+        }
+        Player player = event.getEntity();
+        if (!BridgeAdapters.vampirism().isVampirePlayer(player)) {
+            return;
+        }
+        if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof BloodCrucibleBlockEntity crucible)) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof WineGlassItem && !(stack.getItem() instanceof BottleOfBloodItem)) {
+            if (!event.getLevel().isClientSide()) {
+                crucible.handleWineGlass(player, stack);
+            }
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+        if (!stack.isEmpty()) {
+            return;
+        }
+        if (!event.getLevel().isClientSide()) {
+            if (player.isShiftKeyDown()) {
+                if (BridgeAdapters.vampirism().getPlayerBlood(player) >= 2 && crucible.getBloodAmount() < 3000) {
+                    if (BridgeAdapters.vampirism().usePlayerBlood(player, 2)) {
+                        crucible.addBlood(150);
+                        player.playSound(SoundEvents.BOTTLE_EMPTY, 0.7F, 0.9F);
+                    }
+                }
+            } else if (crucible.getBloodAmount() >= 150) {
+                int drained = crucible.removeBlood(150);
+                if (drained > 0) {
+                    BridgeAdapters.vampirism().modifyPlayerBlood(player, Math.max(1, drained / 75), 0.5F);
+                    player.playSound(SoundEvents.GENERIC_DRINK.value(), 0.7F, 1.0F);
+                }
+            }
+        }
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+}
