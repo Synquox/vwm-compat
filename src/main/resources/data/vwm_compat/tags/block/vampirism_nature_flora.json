@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "vampirism:vampire_orchid",
+      "required": false
+    },
+    {
+      "id": "vampirism:potted_vampire_orchid",
+      "required": false
+    },
+    {
+      "id": "vampirism:dark_spruce_sapling",
+      "required": false
+    },
+    {
+      "id": "vampirism:cursed_spruce_sapling",
+      "required": false
+    }
+  ]
+}

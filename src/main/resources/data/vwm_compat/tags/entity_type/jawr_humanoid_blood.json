@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "witchery:coven_witch",
+      "required": false
+    },
+    {
+      "id": "witchery:hunter",
+      "required": false
+    }
+  ]
+}

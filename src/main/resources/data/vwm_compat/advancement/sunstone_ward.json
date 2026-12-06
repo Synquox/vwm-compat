@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "vampirism" },
+    { "type": "neoforge:mod_loaded", "modid": "witchery" },
+    { "type": "neoforge:mod_loaded", "modid": "mca" }
+  ],
+  "parent": "vwm_compat:root",
+  "display": {
+    "icon": { "id": "witchery:sunstone_pendant" },
+    "title": { "translate": "advancement.vwm_compat.sunstone_ward.title" },
+    "description": { "translate": "advancement.vwm_compat.sunstone_ward.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_pendant": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "witchery:sunstone_pendant" } ] }
+    }
+  },
+  "requirements": [
+    [ "has_pendant" ]
+  ]
+}

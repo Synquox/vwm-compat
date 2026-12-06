@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "vampirism:vampire",
+      "required": false
+    },
+    {
+      "id": "vampirism:advanced_vampire",
+      "required": false
+    },
+    {
+      "id": "vampirism:vampire_baron",
+      "required": false
+    },
+    {
+      "id": "vampirism:vampire_imob",
+      "required": false
+    },
+    {
+      "id": "vampirism:advanced_vampire_imob",
+      "required": false
+    }
+  ]
+}

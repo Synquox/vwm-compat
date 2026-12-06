@@ -1,0 +1,20 @@
+{
+  "conditions": [
+    {
+      "profession": "vampirism:priest",
+      "satisfaction_boost": 15
+    },
+    {
+      "profession": "vampirism:hunter_expert",
+      "satisfaction_boost": 15
+    }
+  ],
+  "items": {
+    "vampirism:garlic_bread": 15,
+    "vampirism:holy_water_bottle_normal": 12,
+    "vampirism:holy_water_bottle_enhanced": 18,
+    "vampirism:blood_bottle": 10,
+    "vampirism:vampire_fang": 8,
+    "vampirism:pure_blood_0": 15
+  }
+}

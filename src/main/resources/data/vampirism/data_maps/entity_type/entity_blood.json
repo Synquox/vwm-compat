@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": {
+    "#vwm_compat:mca_villagers": {
+      "blood": 15
+    },
+    "#vwm_compat:jawr_humanoid_blood": {
+      "blood": 12
+    }
+  }
+}

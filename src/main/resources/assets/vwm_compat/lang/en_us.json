@@ -1,0 +1,22 @@
+{
+  "vwm_compat.configuration.title": "Vampirism x Witchery x MCA Compat",
+  "vwm_compat.message.werewolf_blocked_vampire": "You are already a vampire, so you cannot become a werewolf.",
+  "vwm_compat.message.vampire_blocked_werewolf": "You are already a werewolf, so you cannot become a vampire.",
+  "vwm_compat.message.broom_blocked_bat_form": "You cannot mount an Enchanted Broom while in Bat Form.",
+  "vwm_compat.message.jawr_cure_blocked": "Witchery cannot cure vampirism. Use the Altar of Cleansing.",
+  "vwm_compat.message.villager_hybrid_blocked": "This villager already has a supernatural nature.",
+  "vwm_compat.message.villager_rejects_garlic": "%s recoils from the smell of garlic!",
+  "vwm_compat.message.keybind_v_conflict_hint": "[VWM Compat] Vampirism (Suck Blood) and Witchery (Ability Selection) both use 'V'. Rebind one of them in Controls.",
+  "advancement.vwm_compat.root.title": "Children of Dusk & Coven",
+  "advancement.vwm_compat.root.desc": "Vampires, witches and villagers sharing one world.",
+  "advancement.vwm_compat.coven_bloodline.title": "Coven of the Crimson Fang",
+  "advancement.vwm_compat.coven_bloodline.desc": "Become a Vampirism vampire and get Witchery's golden ritual chalk.",
+  "advancement.vwm_compat.sunstone_ward.title": "Tempered Against the Dawn",
+  "advancement.vwm_compat.sunstone_ward.desc": "Craft a Sunstone Pendant. Imbued, it eases the burn of daylight.",
+  "advancement.vwm_compat.crimson_chalice.title": "The Blood Crucible",
+  "advancement.vwm_compat.crimson_chalice.desc": "Craft a Blood Crucible to store blood and share it between both mods.",
+  "advancement.vwm_compat.eternal_vows.title": "Immortal Vows",
+  "advancement.vwm_compat.eternal_vows.desc": "Craft a Wedding Ring. Humans and supernaturals both start families.",
+  "advancement.vwm_compat.beyond_the_veil.title": "Beyond Dream and Velmorra",
+  "advancement.vwm_compat.beyond_the_veil.desc": "Visit Witchery's Dream World and Vampirism's Velmorra."
+}

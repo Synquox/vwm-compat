@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "vampirism:dark_spruce_log",
+      "required": false
+    },
+    {
+      "id": "vampirism:dark_spruce_wood",
+      "required": false
+    },
+    {
+      "id": "vampirism:cursed_spruce_log",
+      "required": false
+    },
+    {
+      "id": "vampirism:cursed_spruce_wood",
+      "required": false
+    }
+  ]
+}

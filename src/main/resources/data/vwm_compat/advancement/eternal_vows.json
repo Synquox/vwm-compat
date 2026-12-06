@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "vampirism" },
+    { "type": "neoforge:mod_loaded", "modid": "witchery" },
+    { "type": "neoforge:mod_loaded", "modid": "mca" }
+  ],
+  "parent": "vwm_compat:root",
+  "display": {
+    "icon": { "id": "mca:wedding_ring" },
+    "title": { "translate": "advancement.vwm_compat.eternal_vows.title" },
+    "description": { "translate": "advancement.vwm_compat.eternal_vows.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_ring": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "mca:wedding_ring" } ] }
+    }
+  },
+  "requirements": [
+    [ "has_ring" ]
+  ]
+}

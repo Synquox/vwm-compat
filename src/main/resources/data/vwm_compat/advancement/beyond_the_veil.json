@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "vampirism" },
+    { "type": "neoforge:mod_loaded", "modid": "witchery" },
+    { "type": "neoforge:mod_loaded", "modid": "mca" }
+  ],
+  "parent": "vwm_compat:coven_bloodline",
+  "display": {
+    "icon": { "id": "vampirism:blood_infused_diamond" },
+    "title": { "translate": "advancement.vwm_compat.beyond_the_veil.title" },
+    "description": { "translate": "advancement.vwm_compat.beyond_the_veil.desc" },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "dream": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": { "to": "witchery:dream_world" }
+    },
+    "velmorra": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": { "to": "vampirism:velmorra" }
+    }
+  },
+  "requirements": [
+    [ "dream" ],
+    [ "velmorra" ]
+  ]
+}
