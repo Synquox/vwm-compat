@@ -52,7 +52,7 @@ The config is written to `config/vwm_compat-common.toml` with the sections `core
 ## Building
 
 ```powershell
-# Compile, run the unit tests and build build/libs/vwm_compat-0.2.0.jar
+# Compile, run the unit tests and build build/libs/vwm_compat-0.1.0.jar
 .\gradlew.bat clean test jar
 
 # Run the client with all three mods and the bridge
