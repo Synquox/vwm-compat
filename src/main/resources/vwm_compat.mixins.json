@@ -11,8 +11,7 @@
     "vm.PlayerDimensionsMixin"
   ],
   "client": [
-    "vj.VampireHudMixin",
-    "client.QuestTextLocaleMixin"
+    "vj.VampireHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1
