@@ -38,27 +38,44 @@ public final class GuardTargetCoordinator {
         boolean vampireVillage = VwmCompatConfig.COORDINATE_VILLAGE_FACTION_HOSTILITY.get()
                 && (guardIsVampire || BridgeAdapters.vampirism().isInVampireVillage(guard));
 
-        boolean candidateIsVampire = isAnyVampire(candidate);
+        VillagerSupernaturalData candidateData = candidate instanceof VillagerEntityMCA candMca
+                ? candMca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get())
+                : VillagerSupernaturalData.EMPTY;
+        boolean candidateIsVampire = candidateData.isVampire()
+                || BridgeAdapters.vampirism().isVampireEntity(candidate)
+                || BridgeAdapters.jawr().isVampireMob(candidate);
+        boolean candidateIsAggressiveWerewolf = candidateData.isWerewolf()
+                && candidateData.transformed()
+                && candidate instanceof Mob werewolfMob
+                && werewolfMob.getTarget() != null;
+        boolean candidateIsHunter = candidateData.isHunter()
+                || (!(candidate instanceof Player) && BridgeAdapters.vampirism().isHunterEntity(candidate));
 
-        // Vampire villages protect vampires and fight hostile hunters.
+        // Vampire villages protect vampires and fight hostile hunters or werewolves.
         if (vampireVillage) {
             if (candidateIsVampire) {
                 return Boolean.FALSE;
             }
-            if (candidate instanceof VillagerEntityMCA) {
-                return Boolean.FALSE;
-            }
-            if (!(candidate instanceof Player) && BridgeAdapters.vampirism().isHunterEntity(candidate)) {
+            if (candidateIsAggressiveWerewolf || candidateIsHunter) {
                 return Boolean.TRUE;
+            }
+            if (candidate instanceof VillagerEntityMCA candMca) {
+                // Keep MCA's own hostile-villager rules (outlaws, bandits, ...).
+                return candMca.isHostile() ? null : Boolean.FALSE;
             }
         }
 
-        // Guards do not attack non-aggressive villagers.
         if (candidate instanceof VillagerEntityMCA candMca) {
-            boolean aggressiveWolf = candMca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get()).isWerewolf()
-                    && candMca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get()).transformed()
-                    && candMca.getTarget() != null;
-            return aggressiveWolf ? Boolean.TRUE : Boolean.FALSE;
+            if (candidateIsAggressiveWerewolf) {
+                return Boolean.TRUE;
+            }
+            if (!vampireVillage
+                    && VwmCompatConfig.GUARDS_TARGET_HOSTILE_VAMPIRES.get()
+                    && candidateData.isVampire()) {
+                return Boolean.TRUE;
+            }
+            // Non-hostile villagers stay safe; hostile ones remain MCA's decision.
+            return candMca.isHostile() ? null : Boolean.FALSE;
         }
 
         // Human-aligned guards attack hostile vampires.
@@ -76,15 +93,5 @@ public final class GuardTargetCoordinator {
         }
 
         return null;
-    }
-
-    private static boolean isAnyVampire(LivingEntity entity) {
-        if (entity instanceof VillagerEntityMCA mca) {
-            if (mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get()).isVampire()) {
-                return true;
-            }
-        }
-        return BridgeAdapters.vampirism().isVampireEntity(entity)
-                || BridgeAdapters.jawr().isVampireMob(entity);
     }
 }

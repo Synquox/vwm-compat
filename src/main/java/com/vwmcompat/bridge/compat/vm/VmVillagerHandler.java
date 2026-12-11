@@ -200,17 +200,19 @@ public final class VmVillagerHandler {
         if (mca.getPersistentData().getBooleanOr(BIRTH_CHECKED_TAG, false)) {
             return;
         }
-        mca.getPersistentData().putBoolean(BIRTH_CHECKED_TAG, true);
 
         VillagerSupernaturalData data = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
         if (data.isSupernatural() || data.curedBefore()) {
+            mca.getPersistentData().putBoolean(BIRTH_CHECKED_TAG, true);
             return;
         }
 
         Optional<FamilyTreeNode> nodeOpt = FamilyTree.get(level).getOrEmpty(mca.getUUID());
         if (nodeOpt.isEmpty()) {
+            // The family tree may not be ready yet; retry on a later join instead of losing inheritance forever.
             return;
         }
+        mca.getPersistentData().putBoolean(BIRTH_CHECKED_TAG, true);
         FamilyTreeNode node = nodeOpt.get();
         boolean vampireParent = isVampireParent(level, node.father()) || isVampireParent(level, node.mother());
         if (vampireParent && mca.getRandom().nextDouble() < VwmCompatConfig.VAMPIRE_INHERITANCE_CHANCE.get()) {

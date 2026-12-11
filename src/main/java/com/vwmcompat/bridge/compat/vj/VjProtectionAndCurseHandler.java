@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.Set;
@@ -35,6 +36,8 @@ public final class VjProtectionAndCurseHandler {
             "vampirism:stake",
             "factionapi:leave_faction"
     );
+
+    private static final String LIGHT_FLIGHT_TAG = "vwm_compat_light_flight";
 
     private static final ThreadLocal<DamageSource> ACTIVE_INCOMING_SOURCE = new ThreadLocal<>();
     private static final ThreadLocal<DamageSource> ACTIVE_DEATH_SOURCE = new ThreadLocal<>();
@@ -159,12 +162,36 @@ public final class VjProtectionAndCurseHandler {
             return;
         }
         Player player = event.getFactionPlayer().asEntity();
-        // Keep flight if Light Infusion is still active.
+        if (player.level().isClientSide()) {
+            return;
+        }
+        // Keep flight if Light Infusion is still active; the tick handler revokes it when the infusion ends.
         var lightData = LightInfusionPlayerAttachment.isInvisible(player);
         if (lightData.isInvisible() && !player.getAbilities().mayfly) {
             player.getAbilities().mayfly = true;
+            player.getPersistentData().putBoolean(LIGHT_FLIGHT_TAG, true);
             player.onUpdateAbilities();
         }
+    }
+
+    @SubscribeEvent
+    public void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()
+                || !player.getPersistentData().getBooleanOr(LIGHT_FLIGHT_TAG, false)) {
+            return;
+        }
+        if (player.isCreative() || player.isSpectator()) {
+            player.getPersistentData().putBoolean(LIGHT_FLIGHT_TAG, false);
+            return;
+        }
+        if (LightInfusionPlayerAttachment.isInvisible(player).isInvisible() || isInBatForm(player)) {
+            return;
+        }
+        player.getAbilities().mayfly = false;
+        player.getAbilities().flying = false;
+        player.onUpdateAbilities();
+        player.getPersistentData().putBoolean(LIGHT_FLIGHT_TAG, false);
     }
 
     @SubscribeEvent

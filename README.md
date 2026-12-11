@@ -29,7 +29,7 @@ In Bat Form you cannot mount a broom, the flight from Light Infusion is kept whe
 
 Vampirism hunters attack JAWR werewolves but leave peaceful witches alone. JAWR witch hunters do not ambush Vampirism hunters. Holy water and stakes do extra damage to JAWR vampire mobs.
 
-The mod also fills a few data gaps: the missing silver ingot tag, merged garlic tags, JAWR weapons on the vampire slayer enchantment tag, and Vampirism plants and logs registered with JAWR NaturePower.
+The mod also fills a few data gaps: merged garlic tags, JAWR weapons on the vampire slayer enchantment tag, and Vampirism plants and logs registered with JAWR NaturePower.
 
 If both mods bind the `V` key, JAWR's ability wheel does not take the key from pure Vampirism vampires, and the player gets a one-time chat hint about the collision.
 

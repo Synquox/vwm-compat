@@ -1,0 +1,22 @@
+{
+  "vwm_compat.configuration.title": "Vampirism x Witchery x MCA Kompatibilität",
+  "vwm_compat.message.werewolf_blocked_vampire": "Du bist bereits ein Vampir und kannst deshalb kein Werwolf werden.",
+  "vwm_compat.message.vampire_blocked_werewolf": "Du bist bereits ein Werwolf und kannst deshalb kein Vampir werden.",
+  "vwm_compat.message.broom_blocked_bat_form": "In Fledermausform kannst du keinen verzauberten Besen benutzen.",
+  "vwm_compat.message.jawr_cure_blocked": "Witchery kann Vampirismus nicht heilen. Verwende den Altar der Reinigung.",
+  "vwm_compat.message.villager_hybrid_blocked": "Dieser Dorfbewohner besitzt bereits eine übernatürliche Natur.",
+  "vwm_compat.message.villager_rejects_garlic": "%s schreckt vor dem Knoblauchgeruch zurück!",
+  "vwm_compat.message.keybind_v_conflict_hint": "[VWM Compat] Vampirism (Blut saugen) und Witchery (Fähigkeit auswählen) verwenden beide die Taste „V“. Weise in den Steuerungseinstellungen eine andere Taste zu.",
+  "advancement.vwm_compat.root.title": "Kinder der Dämmerung und des Zirkels",
+  "advancement.vwm_compat.root.desc": "Vampire, Hexen und Dorfbewohner leben in einer gemeinsamen Welt.",
+  "advancement.vwm_compat.coven_bloodline.title": "Zirkel des Purpurzahns",
+  "advancement.vwm_compat.coven_bloodline.desc": "Werde Vampir in Vampirism und erhalte die goldene Ritualkreide aus Witchery.",
+  "advancement.vwm_compat.sunstone_ward.title": "Gewappnet gegen das Morgenlicht",
+  "advancement.vwm_compat.sunstone_ward.desc": "Stelle einen Sonnensteinanhänger her. Aufgeladen mildert er die Wirkung des Tageslichts.",
+  "advancement.vwm_compat.crimson_chalice.title": "Der Blutkelch",
+  "advancement.vwm_compat.crimson_chalice.desc": "Stelle einen Blutkelch her, um Blut zu speichern und zwischen beiden Mods zu teilen.",
+  "advancement.vwm_compat.eternal_vows.title": "Ewige Gelübde",
+  "advancement.vwm_compat.eternal_vows.desc": "Stelle einen Ehering her. Menschen und Übernatürliche können beide Familien gründen.",
+  "advancement.vwm_compat.beyond_the_veil.title": "Jenseits von Traum und Velmorra",
+  "advancement.vwm_compat.beyond_the_veil.desc": "Besuche die Traumwelt von Witchery und Velmorra von Vampirism."
+}

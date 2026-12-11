@@ -10,8 +10,35 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GuardEnemiesSensor.class)
 public abstract class GuardEnemiesSensorMixin {
-    @Inject(method = "isGuardEnemy", at = @At("HEAD"), cancellable = true)
-    private static void vwmCompat$filterGuardEnemy(LivingEntity guard, LivingEntity candidate, CallbackInfoReturnable<Boolean> cir) {
+    // MCA calls this overload as isGuardEnemy(candidate, guard).
+    @Inject(
+            method = "isGuardEnemy(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;)Z",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private static void vwmCompat$filterGuardEnemy(
+            LivingEntity candidate,
+            LivingEntity guard,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
+        Boolean override = GuardTargetHook.evaluate(guard, candidate);
+        if (override != null) {
+            cir.setReturnValue(override);
+        }
+    }
+
+    // The guard sensor itself uses the three-argument overload as isGuardEnemy(candidate, guard, other).
+    @Inject(
+            method = "isGuardEnemy(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;)Z",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private static void vwmCompat$filterGuardEnemyWithOther(
+            LivingEntity candidate,
+            LivingEntity guard,
+            LivingEntity other,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
         Boolean override = GuardTargetHook.evaluate(guard, candidate);
         if (override != null) {
             cir.setReturnValue(override);

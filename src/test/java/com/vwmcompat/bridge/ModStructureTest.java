@@ -17,6 +17,9 @@ final class ModStructureTest {
             "vampirism.", "jawr.", "mca.", "vj.", "vm.", "jm.", "vjm."
     );
 
+    // Client mixins that target vanilla classes are always safe to apply and need no mod guard.
+    private static final Set<String> UNCONDITIONAL_PREFIXES = Set.of("client.");
+
     @Test
     void allDeclaredMixinsAreInGuardedSubpackagesAndPresent() throws Exception {
         try (InputStream is = ModStructureTest.class.getResourceAsStream("/vwm_compat.mixins.json")) {
@@ -29,8 +32,9 @@ final class ModStructureTest {
                 for (JsonElement elem : root.getAsJsonArray(arrayName)) {
                     String mixinRel = elem.getAsString();
                     assertTrue(
-                            GUARDED_PREFIXES.stream().anyMatch(mixinRel::startsWith),
-                            "Mixin '" + mixinRel + "' must live under a conditional subpackage"
+                            GUARDED_PREFIXES.stream().anyMatch(mixinRel::startsWith)
+                                    || UNCONDITIONAL_PREFIXES.stream().anyMatch(mixinRel::startsWith),
+                            "Mixin '" + mixinRel + "' must live under a conditional subpackage or the unconditional client package"
                     );
                     String classPath = "/com/vwmcompat/bridge/mixin/" + mixinRel.replace('.', '/') + ".class";
                     assertNotNull(ModStructureTest.class.getResource(classPath), "Missing compiled mixin " + classPath);
@@ -42,7 +46,6 @@ final class ModStructureTest {
     @Test
     void requiredDataFilesExist() {
         String[] paths = {
-                "/data/c/tags/item/ingots/silver.json",
                 "/data/c/tags/item/crops/garlic.json",
                 "/data/c/tags/block/crops/garlic.json",
                 "/data/c/tags/item/foods/garlic.json",

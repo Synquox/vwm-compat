@@ -12,6 +12,7 @@ import dev.sterner.witchery.core.api.event.WerewolfAfflictionEvent;
 import dev.sterner.witchery.core.registry.WitcheryMobEffects;
 import dev.sterner.witchery.core.registry.WitcheryVillagers;
 import net.conczin.mca.entity.VillagerEntityMCA;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -91,18 +92,20 @@ public final class JmVillagerHandler {
         if (nearby.isEmpty()) {
             return;
         }
+        VillagerEntityMCA target = nearestVillager(nearby, event.getPos());
+        if (target == null) {
+            return;
+        }
 
-        // remove_curse wipes curses and lycanthropy.
+        // remove_curse wipes curses and lycanthropy from the village target, not the whole area.
         if (path.contains("remove_curse")) {
-            for (VillagerEntityMCA mca : nearby) {
-                VillagerCursesData curses = mca.getData(VwmCompatAttachments.VILLAGER_CURSES.get());
-                if (!curses.isEmpty()) {
-                    mca.setData(VwmCompatAttachments.VILLAGER_CURSES.get(), VillagerCursesData.EMPTY);
-                }
-                VillagerSupernaturalData sup = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
-                if (sup.isWerewolf()) {
-                    mca.setData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get(), sup.clearedToHuman());
-                }
+            VillagerCursesData curses = target.getData(VwmCompatAttachments.VILLAGER_CURSES.get());
+            if (!curses.isEmpty()) {
+                target.setData(VwmCompatAttachments.VILLAGER_CURSES.get(), VillagerCursesData.EMPTY);
+            }
+            VillagerSupernaturalData sup = target.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
+            if (sup.isWerewolf()) {
+                target.setData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get(), sup.clearedToHuman());
             }
             return;
         }
@@ -116,11 +119,24 @@ public final class JmVillagerHandler {
                 case "curse_of_the_undead" -> "witchery:undead";
                 default -> "witchery:" + path.substring("curse_of_".length());
             };
-            VillagerEntityMCA target = nearby.getFirst();
             VillagerCursesData curses = target.getData(VwmCompatAttachments.VILLAGER_CURSES.get());
             target.setData(VwmCompatAttachments.VILLAGER_CURSES.get(),
                     curses.withCurse(curseId, CURSE_DEFAULT_TICKS));
         }
+    }
+
+    private static VillagerEntityMCA nearestVillager(List<VillagerEntityMCA> villagers, BlockPos pos) {
+        VillagerEntityMCA nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (VillagerEntityMCA villager : villagers) {
+            double distance = villager.distanceToSqr(
+                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = villager;
+            }
+        }
+        return nearest;
     }
 
     @SubscribeEvent

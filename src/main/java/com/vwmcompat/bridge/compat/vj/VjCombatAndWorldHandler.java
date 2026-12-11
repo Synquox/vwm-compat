@@ -12,7 +12,9 @@ import dev.sterner.witchery.content.entity.WerewolfEntity;
 import dev.sterner.witchery.feature.infusion.InfusionPlayerAttachment;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,22 +31,35 @@ public final class VjCombatAndWorldHandler {
         if (event.getLevel().isClientSide()) {
             return;
         }
-        // Hunters can detect hostile JAWR werewolves.
+        // Hunters can detect hostile JAWR werewolves. The custom goal types make this idempotent.
         if (event.getEntity() instanceof HunterBaseEntity hunter && VwmCompatConfig.HUNTERS_HUNT_WEREWOLVES.get()) {
-            hunter.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(
-                    hunter,
-                    WerewolfEntity.class,
-                    true,
-                    (target, level) -> target != null && target.isAlive()
-            ));
-            hunter.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(
-                    hunter,
-                    Player.class,
-                    true,
+            if (!hasTargetGoal(hunter, WerewolfTargetGoal.class)) {
+                hunter.targetSelector.addGoal(4, new WerewolfTargetGoal(hunter));
+            }
+            if (!hasTargetGoal(hunter, WerewolfPlayerTargetGoal.class)) {
+                hunter.targetSelector.addGoal(4, new WerewolfPlayerTargetGoal(hunter));
+            }
+        }
+    }
+
+    private static boolean hasTargetGoal(Mob mob, Class<? extends Goal> goalType) {
+        return mob.targetSelector.getAvailableGoals().stream()
+                .anyMatch(wrapped -> goalType.isInstance(wrapped.getGoal()));
+    }
+
+    private static final class WerewolfTargetGoal extends NearestAttackableTargetGoal<WerewolfEntity> {
+        private WerewolfTargetGoal(HunterBaseEntity hunter) {
+            super(hunter, WerewolfEntity.class, true,
+                    (target, level) -> target != null && target.isAlive());
+        }
+    }
+
+    private static final class WerewolfPlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
+        private WerewolfPlayerTargetGoal(HunterBaseEntity hunter) {
+            super(hunter, Player.class, true,
                     (target, level) -> target instanceof Player p
                             && BridgeAdapters.jawr().isWerewolfPlayer(p)
-                            && !BridgeAdapters.vampirism().isHunterPlayer(p)
-            ));
+                            && !BridgeAdapters.vampirism().isHunterPlayer(p));
         }
     }
 
@@ -120,7 +135,7 @@ public final class VjCombatAndWorldHandler {
         return minion.getLordOpt()
                 .map(ILordPlayer::asEntity)
                 .map(p -> p.getUUID().equals(familiarOwner))
-                .orElse(true);
+                .orElse(false);
     }
 
     private static boolean hasWitcheryInfusion(Player player) {

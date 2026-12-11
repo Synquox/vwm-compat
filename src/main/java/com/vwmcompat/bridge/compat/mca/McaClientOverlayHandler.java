@@ -23,6 +23,8 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 public final class McaClientOverlayHandler {
     private static final ContextKey<SupernaturalAlignment> ALIGNMENT_KEY =
             new ContextKey<>(Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "villager_alignment"));
+    private static final ContextKey<Boolean> TRANSFORMED_KEY =
+            new ContextKey<>(Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "villager_transformed"));
 
     private static final Identifier VAMPIRE_OVERLAY =
             Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "textures/entity/villager/vampire_overlay.png");
@@ -39,8 +41,9 @@ public final class McaClientOverlayHandler {
 
     private static void onRegisterRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(VillagerEntityMCARenderer.class, (VillagerEntityMCA villager, VillagerRenderState state) -> {
-            SupernaturalAlignment alignment = villager.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get()).alignment();
-            state.setRenderData(ALIGNMENT_KEY, alignment);
+            var data = villager.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
+            state.setRenderData(ALIGNMENT_KEY, data.alignment());
+            state.setRenderData(TRANSFORMED_KEY, data.transformed());
         });
     }
 
@@ -77,7 +80,8 @@ public final class McaClientOverlayHandler {
             SupernaturalAlignment alignment = state.getRenderData(ALIGNMENT_KEY);
             if (alignment == SupernaturalAlignment.VAMPIRE) {
                 renderColoredCutoutModel(getParentModel(), VAMPIRE_OVERLAY, poseStack, collector, packedLight, state, -1, 0);
-            } else if (alignment == SupernaturalAlignment.WEREWOLF) {
+            } else if (alignment == SupernaturalAlignment.WEREWOLF
+                    && Boolean.TRUE.equals(state.getRenderData(TRANSFORMED_KEY))) {
                 renderColoredCutoutModel(getParentModel(), WEREWOLF_OVERLAY, poseStack, collector, packedLight, state, -1, 0);
             }
         }

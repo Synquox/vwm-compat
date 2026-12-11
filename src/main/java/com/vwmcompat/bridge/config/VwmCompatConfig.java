@@ -14,7 +14,6 @@ public final class VwmCompatConfig {
     public static final ModConfigSpec.BooleanValue ALLOW_VAMPIRE_WITCHCRAFT;
     public static final ModConfigSpec.BooleanValue UNIFY_BLOOD_ECONOMY;
     public static final ModConfigSpec.BooleanValue PREVENT_DOUBLE_SUN_DAMAGE;
-    public static final ModConfigSpec.BooleanValue DISABLE_JAWR_IMMORTALITY_FOR_VAMPIRES;
     public static final ModConfigSpec.BooleanValue UNIFY_GARLIC_DEBUFFS;
     public static final ModConfigSpec.BooleanValue ALLOW_JAWR_CURE_VAMPIRISM;
     public static final ModConfigSpec.BooleanValue SUPPRESS_JAWR_BLOOD_HEALING;
@@ -83,9 +82,6 @@ public final class VwmCompatConfig {
         PREVENT_DOUBLE_SUN_DAMAGE = b
                 .comment("Stop JAWR from applying its own sun damage to Vampirism vampires.")
                 .define("preventDoubleSunDamage", true);
-        DISABLE_JAWR_IMMORTALITY_FOR_VAMPIRES = b
-                .comment("Let Vampirism's DBNO and staking rules handle death instead of JAWR's half-heart immortality.")
-                .define("disableJawrImmortalityForVampires", true);
         UNIFY_GARLIC_DEBUFFS = b
                 .comment("Stop JAWR from applying a second garlic effect to Vampirism vampires.")
                 .define("unifyGarlicDebuffs", true);
