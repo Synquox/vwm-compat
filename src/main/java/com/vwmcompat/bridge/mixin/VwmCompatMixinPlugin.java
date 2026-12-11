@@ -55,6 +55,9 @@ public final class VwmCompatMixinPlugin implements IMixinConfigPlugin {
             apply = hasJ && hasM;
         } else if (sub.startsWith("vjm.")) {
             apply = hasV && hasJ && hasM;
+        } else if (sub.startsWith("client.")) {
+            // Client mixins targeting vanilla classes need no mod guard.
+            apply = true;
         }
 
         if (!apply) {

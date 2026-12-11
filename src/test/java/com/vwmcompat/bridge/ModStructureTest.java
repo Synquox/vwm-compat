@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class ModStructureTest {
     private static final Set<String> GUARDED_PREFIXES = Set.of(
-            "vampirism.", "jawr.", "mca.", "vj.", "vm.", "jm.", "vjm."
+            "vampirism.", "jawr.", "mca.", "vj.", "vm.", "jm.", "vjm.", "client."
     );
 
     @Test
