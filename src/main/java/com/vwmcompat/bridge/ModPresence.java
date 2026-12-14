@@ -8,6 +8,12 @@ public final class ModPresence {
     public static final String JAWR_ID = "witchery";
     public static final String MCA_ID = "mca";
 
+    // Optional addons for the three core mods
+    public static final String WEREWOLVES_ID = "werewolves";
+    public static final String FORBIDDEN_MAGIC_ID = "witchery_forbidden_magic";
+    public static final String GUIDE_API_VP_ID = "guideapi_vp";
+    public static final String MCA_EV_COMPAT_ID = "mca_ev_compat";
+
     // Older 1.21.1 companions, checked so they don't get handled twice
     public static final String COMPANION_MCA_VAMP_ID = "mca_vamp_compat";
     public static final String COMPANION_VAMP_INTEGRATIONS_ID = "vampirism_integrations";
@@ -33,6 +39,14 @@ public final class ModPresence {
 
     public static boolean hasMca() {
         return isLoaded(MCA_ID);
+    }
+
+    public static boolean hasWerewolves() {
+        return hasFactionApi() && isLoaded(WEREWOLVES_ID);
+    }
+
+    public static boolean hasForbiddenMagic() {
+        return hasJawr() && isLoaded(FORBIDDEN_MAGIC_ID);
     }
 
     public static boolean hasVampirismAndJawr() {
@@ -63,6 +77,8 @@ public final class ModPresence {
         return "vampirism=" + hasVampirism()
                 + ", factionapi=" + hasFactionApi()
                 + ", witchery=" + hasJawr()
-                + ", mca=" + hasMca();
+                + ", mca=" + hasMca()
+                + ", werewolves=" + hasWerewolves()
+                + ", forbidden_magic=" + hasForbiddenMagic();
     }
 }

@@ -11,7 +11,7 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''
-Compatibility mod for Vampirism 2.0 (+ FactionApi), Just Another Witchery Remake and MCA Reborn on Minecraft 26.1.2 NeoForge. All three mods are optional.
+Compatibility mod for Vampirism 2.0 (+ FactionApi), Just Another Witchery Remake and MCA Reborn on Minecraft 26.1.2 NeoForge, with optional addon support for Werewolves and JAWR: Forbidden Magic. All target mods and addons are optional.
 '''
 
 [[dependencies.${mod_id}]]
@@ -52,6 +52,20 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "mca"
 type = "optional"
-versionRange = "[8.1.11+26.1.2,8.2.0)"
+versionRange = "[8.1.11+26.1.2,9.0.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "werewolves"
+type = "optional"
+versionRange = "[2.0.0,3.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "witchery_forbidden_magic"
+type = "optional"
+versionRange = "[0.6.0+mc26.1.2,0.7.0)"
 ordering = "AFTER"
 side = "BOTH"

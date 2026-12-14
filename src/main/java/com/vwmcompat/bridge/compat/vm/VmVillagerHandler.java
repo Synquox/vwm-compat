@@ -138,7 +138,9 @@ public final class VmVillagerHandler {
 
         // Seek shade and take a little fire damage in direct sunlight.
         if (level.isBrightOutside() && !level.isRaining() && level.canSeeSky(mca.blockPosition()) && !mca.hasEffect(ModEffects.SUNSCREEN)) {
-            mca.getResidency().seekHome();
+            mca.getResidency().getHome()
+                    .filter(pos -> pos.dimension() == level.dimension())
+                    .ifPresent(pos -> mca.moveTowardsPersistent(pos.pos(), 0.65F, 2));
             if ((mca.tickCount & 39) == 0 && mca.isAlive()) {
                 mca.igniteForSeconds(2);
                 mca.hurtServer(level, mca.damageSources().inFire(), 1.0F);

@@ -15,13 +15,17 @@ import dev.sterner.witchery.core.api.event.BloodEvent;
 import dev.sterner.witchery.core.api.event.RitualGlyphEvent;
 import dev.sterner.witchery.core.api.event.VampireAfflictionEvent;
 import dev.sterner.witchery.core.api.event.WerewolfAfflictionEvent;
+import dev.sterner.witchery.core.reload_listener.CrucibleChargeReloadListener;
 import dev.sterner.witchery.core.registry.WitcheryDataComponents;
+import dev.sterner.witchery.feature.ability.AbilityPlayerAttachment;
 import dev.sterner.witchery.feature.affliction.vampire.VampirePlayerAttachment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -81,11 +85,25 @@ public final class VjOwnershipAndBloodHandler {
 
     @SubscribeEvent
     public void onCanJoinFaction(PlayerFactionEvent.CanJoinFaction event) {
-        if (VwmCompatConfig.ALLOW_VAMPIRE_WEREWOLF_HYBRID.get()) {
+        Player player = event.getPlayerHandler().asEntity();
+        if (BridgeAdapters.jawr().getWerewolfLevel(player) <= 0) {
             return;
         }
-        Player player = event.getPlayerHandler().asEntity();
-        if (BridgeAdapters.jawr().isWerewolfPlayer(player)) {
+        Identifier factionId = event.getFactionToJoin() != null
+                ? event.getFactionToJoin().unwrapKey().map(k -> k.identifier()).orElse(null)
+                : null;
+        boolean joiningWerewolvesAddon = factionId != null && "werewolves".equals(factionId.getNamespace());
+        if (joiningWerewolvesAddon) {
+            if (!VwmCompatConfig.ALLOW_DUAL_WEREWOLF.get()) {
+                event.setBehavior(PlayerFactionEvent.CanJoinFaction.Behavior.DENY);
+                player.sendOverlayMessage(
+                        Component.translatable("vwm_compat.message.werewolves_blocked_jawr_werewolf")
+                                .withStyle(ChatFormatting.DARK_RED)
+                );
+            }
+            return;
+        }
+        if (!VwmCompatConfig.ALLOW_VAMPIRE_WEREWOLF_HYBRID.get()) {
             event.setBehavior(PlayerFactionEvent.CanJoinFaction.Behavior.DENY);
             player.sendOverlayMessage(
                     Component.translatable("vwm_compat.message.vampire_blocked_werewolf")
@@ -271,6 +289,26 @@ public final class VjOwnershipAndBloodHandler {
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
             return;
+        }
+        if (!stack.isEmpty() && VwmCompatConfig.ALLOW_VAMPIRISM_CRUCIBLE_ABILITIES.get()) {
+            var chargeData = CrucibleChargeReloadListener.INSTANCE.get(stack);
+            if (chargeData != null
+                    && crucible.bloodPercent() >= 1.0
+                    && BridgeAdapters.vampirism().getFactionLevel(player) >= 10) {
+                if (!event.getLevel().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+                    crucible.removeBlood(crucible.getBloodAmount());
+                    AbilityPlayerAttachment.INSTANCE.grantTemporaryAbility(
+                            serverPlayer, chargeData.getAbility(), chargeData.getCharges(), null);
+                    if (!serverPlayer.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                    event.getLevel().playSound(
+                            null, event.getPos(), SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 0.6F);
+                }
+                event.setCancellationResult(InteractionResult.SUCCESS);
+                event.setCanceled(true);
+                return;
+            }
         }
         if (!stack.isEmpty()) {
             return;

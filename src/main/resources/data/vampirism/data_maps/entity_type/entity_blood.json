@@ -6,6 +6,9 @@
     },
     "#vwm_compat:jawr_humanoid_blood": {
       "blood": 12
+    },
+    "#vwm_compat:werewolves_blood": {
+      "blood": 12
     }
   }
 }

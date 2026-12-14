@@ -20,6 +20,10 @@
     {
       "id": "vampirism:advanced_vampire_imob",
       "required": false
+    },
+    {
+      "id": "vampirism:dracula",
+      "required": false
     }
   ]
 }

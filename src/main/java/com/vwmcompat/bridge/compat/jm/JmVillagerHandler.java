@@ -16,6 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -240,6 +242,17 @@ public final class JmVillagerHandler {
             case "witchery:misfortune" -> {
                 if ((mca.tickCount & 159) == 0 && mca.getRandom().nextFloat() < 0.25F) {
                     level.sendParticles(ParticleTypes.WITCH, mca.getX(), mca.getY() + 1.0, mca.getZ(), 4, 0.2, 0.3, 0.2, 0.02);
+                }
+            }
+            case "witchery:fragility" -> {
+                if ((mca.tickCount & 79) == 0) {
+                    mca.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0, false, false));
+                }
+            }
+            case "witchery:walking_nightmare" -> {
+                if ((mca.tickCount & 159) == 0) {
+                    level.sendParticles(ParticleTypes.SMOKE, mca.getX(), mca.getY() + 1.2, mca.getZ(), 4, 0.25, 0.3, 0.25, 0.01);
+                    mca.getVillagerBrain().modifyMoodValue(-1);
                 }
             }
             default -> {

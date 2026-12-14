@@ -8,6 +8,22 @@
     {
       "id": "mca:female_villager",
       "required": false
+    },
+    {
+      "id": "vampirism:villager_angry",
+      "required": false
+    },
+    {
+      "id": "vampirism:hunter",
+      "required": false
+    },
+    {
+      "id": "vampirism:advanced_hunter",
+      "required": false
+    },
+    {
+      "id": "vampirism:hunter_trainer",
+      "required": false
     }
   ]
 }

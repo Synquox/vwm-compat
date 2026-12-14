@@ -8,6 +8,10 @@
     {
       "id": "witchery:arthana",
       "required": false
+    },
+    {
+      "id": "werewolves:silver_sword",
+      "required": false
     }
   ]
 }

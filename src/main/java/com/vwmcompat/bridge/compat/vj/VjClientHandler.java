@@ -3,6 +3,7 @@ package com.vwmcompat.bridge.compat.vj;
 import com.vwmcompat.bridge.adapter.BridgeAdapters;
 import com.vwmcompat.bridge.config.VwmCompatConfig;
 import dev.sterner.witchery.client.AbilitySelectionScreen;
+import dev.sterner.witchery.feature.ability.AbilityPlayerAttachment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -51,7 +52,8 @@ public final class VjClientHandler {
         if (VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()
                 && BridgeAdapters.vampirism().isVampirePlayer(player)
                 && BridgeAdapters.jawr().getWerewolfLevel(player) <= 0
-                && BridgeAdapters.jawr().getJawrVampireLevel(player) <= 0) {
+                && BridgeAdapters.jawr().getJawrVampireLevel(player) <= 0
+                && AbilityPlayerAttachment.INSTANCE.getSelectableAbilities(player).isEmpty()) {
             KeyMapping vampSuck = findKey(mc, "key.vampirism.suck_blood");
             KeyMapping jawrWheel = findKey(mc, "key.witchery.open_ability_selection");
             if (vampSuck != null && jawrWheel != null && vampSuck.getKey().equals(jawrWheel.getKey())) {

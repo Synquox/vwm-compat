@@ -37,6 +37,8 @@ public final class VwmCompatMod {
             logModuleStatus("Vampirism x MCA", ModPresence.hasVampirismAndMca());
             logModuleStatus("JAWR x MCA", ModPresence.hasJawrAndMca());
             logModuleStatus("Three-Way", ModPresence.hasAllThree());
+            logModuleStatus("Addon: Werewolves", ModPresence.hasWerewolves());
+            logModuleStatus("Addon: JAWR Forbidden Magic", ModPresence.hasForbiddenMagic());
 
             if (ModPresence.hasCompanionMcaVamp() || ModPresence.hasCompanionVampIntegrations()) {
                 LOGGER.info("Found another MCA/vampire compat mod, deferring overlapping rules.");

@@ -35,22 +35,27 @@ public final class VwmCompatCommands {
         source.sendSuccess(() -> Component.literal("[VWM Compat] Loaded: " + ModPresence.summary())
                 .withStyle(ChatFormatting.GOLD), false);
         source.sendSuccess(() -> Component.literal(String.format(
-                "Modules -> Vampirism×JAWR=%s | Vampirism×MCA=%s | JAWR×MCA=%s | Three-Way=%s",
+                "Modules -> Vampirism×JAWR=%s | Vampirism×MCA=%s | JAWR×MCA=%s | Three-Way=%s | Werewolves=%s | ForbiddenMagic=%s",
                 ModPresence.hasVampirismAndJawr(),
                 ModPresence.hasVampirismAndMca(),
                 ModPresence.hasJawrAndMca(),
-                ModPresence.hasAllThree()
+                ModPresence.hasAllThree(),
+                ModPresence.hasWerewolves(),
+                ModPresence.hasForbiddenMagic()
         )).withStyle(ChatFormatting.GRAY), false);
 
         if (source.getEntity() instanceof Player player) {
             source.sendSuccess(() -> Component.literal(String.format(
-                    "Player -> VampirismVampire=%s | VampirismHunter=%s | Level=%d | Blood=%d/%d | JAWRWerewolf=%d",
+                    "Player -> Vampire=%s | Hunter=%s | WerewolvesAddon=%s | Level=%d | Blood=%d/%d | JAWRWerewolf=%d | Lich=%d | SoulForm=%s",
                     BridgeAdapters.vampirism().isVampirePlayer(player),
                     BridgeAdapters.vampirism().isHunterPlayer(player),
+                    BridgeAdapters.werewolves().isWerewolfPlayer(player),
                     BridgeAdapters.vampirism().getFactionLevel(player),
                     BridgeAdapters.vampirism().getPlayerBlood(player),
                     BridgeAdapters.vampirism().getPlayerMaxBlood(player),
-                    BridgeAdapters.jawr().getWerewolfLevel(player)
+                    BridgeAdapters.jawr().getWerewolfLevel(player),
+                    BridgeAdapters.forbiddenMagic().getLichLevel(player),
+                    BridgeAdapters.forbiddenMagic().isSoulFormOrPossessing(player)
             )).withStyle(ChatFormatting.AQUA), false);
         }
         return 1;
@@ -79,13 +84,14 @@ public final class VwmCompatCommands {
                 .map(k -> k.identifier().toString())
                 .orElse("unknown");
         source.sendSuccess(() -> Component.literal(String.format(
-                "[MCA Villager] %s | prof=%s | alignment=%s (lvl=%d, transformed=%s, curedBefore=%s) | curses=%s | vampireVillage=%s",
+                "[MCA Villager] %s | prof=%s | alignment=%s (lvl=%d, transformed=%s, curedBefore=%s) | petrified=%s | curses=%s | vampireVillage=%s",
                 target.getName().getString(),
                 prof,
                 sup.alignment().name(),
                 sup.factionLevel(),
                 sup.transformed(),
                 sup.curedBefore(),
+                BridgeAdapters.forbiddenMagic().isPetrified(target),
                 curses.activeCurses().keySet(),
                 BridgeAdapters.vampirism().isInVampireVillage(target)
         )).withStyle(ChatFormatting.LIGHT_PURPLE), false);

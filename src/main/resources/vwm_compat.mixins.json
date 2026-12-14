@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "plugin": "com.vwmcompat.bridge.mixin.VwmCompatMixinPlugin",
   "mixins": [
+    "fm.LichdomLevelingMixin",
     "jm.VillagerWerewolfHandlerMixin",
     "mca.GuardEnemiesSensorMixin",
     "vj.VampireEventsGarlicMixin",
@@ -11,7 +12,8 @@
     "vm.PlayerDimensionsMixin"
   ],
   "client": [
-    "vj.VampireHudMixin"
+    "vj.VampireHudMixin",
+    "wm.WerewolvesMcaPlayerRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

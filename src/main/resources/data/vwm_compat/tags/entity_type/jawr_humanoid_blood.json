@@ -8,6 +8,14 @@
     {
       "id": "witchery:hunter",
       "required": false
+    },
+    {
+      "id": "witchery:hobgoblin",
+      "required": false
+    },
+    {
+      "id": "witchery:elle",
+      "required": false
     }
   ]
 }

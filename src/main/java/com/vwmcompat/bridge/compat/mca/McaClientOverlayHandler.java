@@ -5,15 +5,16 @@ import com.vwmcompat.bridge.VwmCompatMod;
 import com.vwmcompat.bridge.config.VwmCompatConfig;
 import com.vwmcompat.bridge.data.SupernaturalAlignment;
 import com.vwmcompat.bridge.data.VwmCompatAttachments;
-import net.conczin.mca.client.model.VillagerEntityModelMCA;
 import net.conczin.mca.client.render.VillagerEntityMCARenderer;
-import net.conczin.mca.client.render.VillagerRenderState;
+import net.conczin.mca.client.render.VillagerVisuals;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.registry.EntitiesMCA;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
 import net.neoforged.bus.api.IEventBus;
@@ -28,6 +29,8 @@ public final class McaClientOverlayHandler {
 
     private static final Identifier VAMPIRE_OVERLAY =
             Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "textures/entity/villager/vampire_overlay.png");
+    private static final Identifier VAMPIRE_BLINK_OVERLAY =
+            Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "textures/entity/villager/vampire_blink_overlay.png");
     private static final Identifier WEREWOLF_OVERLAY =
             Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "textures/entity/villager/werewolf_overlay.png");
 
@@ -40,7 +43,7 @@ public final class McaClientOverlayHandler {
     }
 
     private static void onRegisterRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
-        event.registerEntityModifier(VillagerEntityMCARenderer.class, (VillagerEntityMCA villager, VillagerRenderState state) -> {
+        event.registerEntityModifier(VillagerEntityMCARenderer.class, (VillagerEntityMCA villager, AvatarRenderState state) -> {
             var data = villager.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
             state.setRenderData(ALIGNMENT_KEY, data.alignment());
             state.setRenderData(TRANSFORMED_KEY, data.transformed());
@@ -60,8 +63,8 @@ public final class McaClientOverlayHandler {
     }
 
     private static final class SupernaturalOverlayLayer
-            extends RenderLayer<VillagerRenderState, VillagerEntityModelMCA> {
-        SupernaturalOverlayLayer(RenderLayerParent<VillagerRenderState, VillagerEntityModelMCA> parent) {
+            extends RenderLayer<AvatarRenderState, PlayerModel> {
+        SupernaturalOverlayLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
             super(parent);
         }
 
@@ -70,7 +73,7 @@ public final class McaClientOverlayHandler {
                 PoseStack poseStack,
                 SubmitNodeCollector collector,
                 int packedLight,
-                VillagerRenderState state,
+                AvatarRenderState state,
                 float yRot,
                 float xRot
         ) {
@@ -79,7 +82,10 @@ public final class McaClientOverlayHandler {
             }
             SupernaturalAlignment alignment = state.getRenderData(ALIGNMENT_KEY);
             if (alignment == SupernaturalAlignment.VAMPIRE) {
-                renderColoredCutoutModel(getParentModel(), VAMPIRE_OVERLAY, poseStack, collector, packedLight, state, -1, 0);
+                Identifier overlay = VillagerVisuals.require(state).isBlinking()
+                        ? VAMPIRE_BLINK_OVERLAY
+                        : VAMPIRE_OVERLAY;
+                renderColoredCutoutModel(getParentModel(), overlay, poseStack, collector, packedLight, state, -1, 0);
             } else if (alignment == SupernaturalAlignment.WEREWOLF
                     && Boolean.TRUE.equals(state.getRenderData(TRANSFORMED_KEY))) {
                 renderColoredCutoutModel(getParentModel(), WEREWOLF_OVERLAY, poseStack, collector, packedLight, state, -1, 0);

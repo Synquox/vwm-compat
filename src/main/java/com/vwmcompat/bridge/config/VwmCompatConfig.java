@@ -28,6 +28,7 @@ public final class VwmCompatConfig {
     public static final ModConfigSpec.BooleanValue SUPPRESS_JAWR_VAMPIRE_HUD;
     public static final ModConfigSpec.BooleanValue RESOLVE_V_KEYBIND_CONFLICT;
     public static final ModConfigSpec.BooleanValue SUNSTONE_PENDANT_MITIGATES_SUN;
+    public static final ModConfigSpec.BooleanValue ALLOW_VAMPIRISM_CRUCIBLE_ABILITIES;
 
     // Vampirism x MCA
     public static final ModConfigSpec.BooleanValue KEEP_REAL_MCA_VILLAGERS;
@@ -56,6 +57,16 @@ public final class VwmCompatConfig {
     public static final ModConfigSpec.BooleanValue INTEGRATE_POPPETS_AND_GRAVES_FOR_MCA;
     public static final ModConfigSpec.BooleanValue COORDINATE_VILLAGE_FACTION_HOSTILITY;
     public static final ModConfigSpec.BooleanValue PROTECT_OWNED_FAMILIARS_FROM_GUARDS;
+
+    // Addons (Werewolves & JAWR: Forbidden Magic)
+    public static final ModConfigSpec.BooleanValue ALLOW_DUAL_WEREWOLF;
+    public static final ModConfigSpec.BooleanValue UNIFY_SILVER_AND_WEREWOLF_WEAKNESS;
+    public static final ModConfigSpec.BooleanValue KEEP_REAL_MCA_ON_WEREWOLVES_ADDON;
+    public static final ModConfigSpec.BooleanValue ALLOW_LICH_FACTION_HYBRID;
+    public static final ModConfigSpec.BooleanValue SYNC_VAMPIRISM_WITH_SOUL_FORM_AND_POSSESSION;
+    public static final ModConfigSpec.BooleanValue HOLY_WATER_AFFECTS_ETHEREAL_UNDEAD;
+    public static final ModConfigSpec.BooleanValue PROTECT_SUMMONED_UNDEAD_FROM_GUARDS;
+    public static final ModConfigSpec.BooleanValue FIX_WEREWOLVES_MCA_PLAYER_RENDERER;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -124,6 +135,9 @@ public final class VwmCompatConfig {
         SUNSTONE_PENDANT_MITIGATES_SUN = b
                 .comment("Let an empowered Sunstone Pendant halve sunlight damage for vampires.")
                 .define("sunstonePendantReducesVampirismSunDamage", true);
+        ALLOW_VAMPIRISM_CRUCIBLE_ABILITIES = b
+                .comment("Allow high-level Vampirism vampires (level 10+) to charge Blood Crucible temporary abilities.")
+                .define("allowVampirismCrucibleAbilities", true);
         b.pop();
 
         b.push("vampirism_mca");
@@ -199,6 +213,33 @@ public final class VwmCompatConfig {
         PROTECT_OWNED_FAMILIARS_FROM_GUARDS = b
                 .comment("Stop MCA guards from attacking player-owned JAWR familiars.")
                 .define("protectOwnedFamiliarsFromGuards", true);
+        b.pop();
+
+        b.push("addons");
+        ALLOW_DUAL_WEREWOLF = b
+                .comment("Allow a player to be both a Werewolves-addon werewolf and a JAWR werewolf.")
+                .define("allowDualWerewolf", false);
+        UNIFY_SILVER_AND_WEREWOLF_WEAKNESS = b
+                .comment("Let JAWR silver weapons affect Werewolves-addon werewolves and Werewolves silver weapons affect JAWR werewolves.")
+                .define("unifySilverAndWerewolfWeakness", true);
+        KEEP_REAL_MCA_ON_WEREWOLVES_ADDON = b
+                .comment("Keep MCA villagers as real MCA villagers when the Werewolves addon infects or cures them.")
+                .define("keepRealMcaOnWerewolvesAddon", true);
+        ALLOW_LICH_FACTION_HYBRID = b
+                .comment("Allow a player to combine JAWR: Forbidden Magic Lichdom with a Vampirism or Werewolves faction.")
+                .define("allowLichFactionHybrid", false);
+        SYNC_VAMPIRISM_WITH_SOUL_FORM_AND_POSSESSION = b
+                .comment("Deactivate Bat Form when entering Soul Form/Possession and protect Soul Form, Possessed, and Petrified vampires from Vampirism sun damage.")
+                .define("syncVampirismWithSoulFormAndPossession", true);
+        HOLY_WATER_AFFECTS_ETHEREAL_UNDEAD = b
+                .comment("Let Vampirism holy water and stakes deal extra damage to hostile Forbidden Magic ethereal undead.")
+                .define("holyWaterAffectsEtherealUndead", true);
+        PROTECT_SUMMONED_UNDEAD_FROM_GUARDS = b
+                .comment("Stop MCA guards from attacking player-owned Forbidden Magic necromancy summons unless provoked.")
+                .define("protectSummonedUndeadFromGuards", true);
+        FIX_WEREWOLVES_MCA_PLAYER_RENDERER = b
+                .comment("Let transformed Werewolves players use the vanilla player renderer so MCA does not hide their werewolf form, keep MCA's player model for everyone else, and hide Werewolves' stale one-time MCA warning.")
+                .define("fixWerewolvesMcaPlayerRenderer", true);
         b.pop();
 
         SPEC = b.build();

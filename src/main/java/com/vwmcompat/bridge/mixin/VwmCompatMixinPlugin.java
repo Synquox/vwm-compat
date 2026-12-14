@@ -36,9 +36,12 @@ public final class VwmCompatMixinPlugin implements IMixinConfigPlugin {
             return true;
         }
         String sub = mixinClassName.substring(MIXIN_PKG.length());
-        boolean hasV = hasMod(ModPresence.FACTIONAPI_ID) && hasMod(ModPresence.VAMPIRISM_ID);
+        boolean hasFactionApi = hasMod(ModPresence.FACTIONAPI_ID);
+        boolean hasV = hasFactionApi && hasMod(ModPresence.VAMPIRISM_ID);
         boolean hasJ = hasMod(ModPresence.JAWR_ID);
         boolean hasM = hasMod(ModPresence.MCA_ID);
+        boolean hasW = hasFactionApi && hasMod(ModPresence.WEREWOLVES_ID);
+        boolean hasFM = hasJ && hasMod(ModPresence.FORBIDDEN_MAGIC_ID);
 
         boolean apply = true;
         if (sub.startsWith("vampirism.")) {
@@ -55,6 +58,18 @@ public final class VwmCompatMixinPlugin implements IMixinConfigPlugin {
             apply = hasJ && hasM;
         } else if (sub.startsWith("vjm.")) {
             apply = hasV && hasJ && hasM;
+        } else if (sub.startsWith("werewolves.")) {
+            apply = hasW;
+        } else if (sub.startsWith("wj.")) {
+            apply = hasW && hasJ;
+        } else if (sub.startsWith("wm.")) {
+            apply = hasW && hasM;
+        } else if (sub.startsWith("fm.")) {
+            apply = hasFM;
+        } else if (sub.startsWith("fv.")) {
+            apply = hasFM && (hasV || hasW);
+        } else if (sub.startsWith("fmm.")) {
+            apply = hasFM && hasM;
         }
 
         if (!apply) {

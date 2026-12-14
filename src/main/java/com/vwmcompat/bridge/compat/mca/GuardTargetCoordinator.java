@@ -24,6 +24,15 @@ public final class GuardTargetCoordinator {
             return Boolean.FALSE;
         }
 
+        // Never target player-owned Forbidden Magic necromancy summons unless they attack a villager.
+        if (VwmCompatConfig.PROTECT_SUMMONED_UNDEAD_FROM_GUARDS.get()
+                && BridgeAdapters.forbiddenMagic().isOwnedEtherealUndead(candidate)) {
+            boolean attackingVillager = candidate instanceof Mob mob && mob.getTarget() instanceof VillagerEntityMCA;
+            if (!attackingVillager) {
+                return Boolean.FALSE;
+            }
+        }
+
         // Leave neutral coven witches alone unless they are attacking.
         if (VwmCompatConfig.GUARDS_IGNORE_NEUTRAL_WITCHES.get()
                 && BridgeAdapters.jawr().isCovenWitch(candidate)) {
@@ -50,13 +59,15 @@ public final class GuardTargetCoordinator {
                 && werewolfMob.getTarget() != null;
         boolean candidateIsHunter = candidateData.isHunter()
                 || (!(candidate instanceof Player) && BridgeAdapters.vampirism().isHunterEntity(candidate));
+        boolean candidateIsWerewolvesAddonMob = !(candidate instanceof Player)
+                && BridgeAdapters.werewolves().isWerewolfEntity(candidate);
 
         // Vampire villages protect vampires and fight hostile hunters or werewolves.
         if (vampireVillage) {
             if (candidateIsVampire) {
                 return Boolean.FALSE;
             }
-            if (candidateIsAggressiveWerewolf || candidateIsHunter) {
+            if (candidateIsAggressiveWerewolf || candidateIsHunter || candidateIsWerewolvesAddonMob) {
                 return Boolean.TRUE;
             }
             if (candidate instanceof VillagerEntityMCA candMca) {
@@ -86,9 +97,9 @@ public final class GuardTargetCoordinator {
             return Boolean.TRUE;
         }
 
-        // Guards also fight wild werewolves.
+        // Guards also fight wild werewolves (both JAWR and Werewolves addon).
         if (VwmCompatConfig.COORDINATE_VILLAGE_FACTION_HOSTILITY.get()
-                && BridgeAdapters.jawr().isWerewolfEntity(candidate)) {
+                && (BridgeAdapters.jawr().isWerewolfEntity(candidate) || candidateIsWerewolvesAddonMob)) {
             return Boolean.TRUE;
         }
 

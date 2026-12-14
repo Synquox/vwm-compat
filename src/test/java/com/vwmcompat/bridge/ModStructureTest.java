@@ -14,7 +14,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class ModStructureTest {
     private static final Set<String> GUARDED_PREFIXES = Set.of(
-            "vampirism.", "jawr.", "mca.", "vj.", "vm.", "jm.", "vjm."
+            "vampirism.", "jawr.", "mca.", "vj.", "vm.", "jm.", "vjm.",
+            "werewolves.", "wj.", "wm.", "fm.", "fv.", "fmm."
     );
 
     @Test
@@ -47,7 +48,12 @@ final class ModStructureTest {
                 "/data/c/tags/item/foods/garlic.json",
                 "/data/vampirism/data_maps/entity_type/entity_blood.json",
                 "/data/vwm_compat/tags/entity_type/mca_villagers.json",
+                "/data/vwm_compat/tags/entity_type/werewolves_blood.json",
+                "/data/werewolves/tags/item/tools/silver.json",
+                "/data/witchery/tags/item/silver_weapons.json",
                 "/data/witchery/nature/vampirism_flora.json",
+                "/data/witchery_forbidden_magic/soul_worths/mca_male_villager.json",
+                "/data/witchery_forbidden_magic/soul_worths/vampirism_vampire.json",
                 "/assets/vwm_compat/textures/entity/villager/vampire_overlay.png",
                 "/assets/vwm_compat/textures/entity/villager/werewolf_overlay.png"
         };
