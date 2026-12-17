@@ -9,9 +9,9 @@ A NeoForge mod for Minecraft 26.1.2 that makes Vampirism 2.0, Just Another Witch
 
 Tested with:
 
-- Vampirism `26.1.2-2.0.0-beta.4` and FactionApi `26.1.2-1.0.0-beta.4`
-- Just Another Witchery Remake `0.6.3+mc26.1.2`. When it is installed it also needs Kotlin for Forge 6.6.0, Curios 15.0.0+26.1.2, Modonomicon 26.1.2-2.25.0 and Lithostitched 1.8.1.
-- MCA Reborn `8.2.1+26.1.2`
+- Vampirism `26.1.2-2.0.0-beta.5` and FactionApi `26.1.2-1.0.0-beta.5`
+- Just Another Witchery Remake `0.6.4+mc26.1.2`. When it is installed it also needs Kotlin for Forge 6.6.0, Curios 15.0.1+26.1.2, Modonomicon 26.1.2-2.25.0 and Lithostitched 1.8.1.
+- MCA Reborn `8.2.2+26.1.2`
 
 ## What it changes
 
@@ -56,7 +56,7 @@ The config is written to `config/vwm_compat-common.toml` with the sections `core
 ## Building
 
 ```powershell
-# Compile, run the unit tests and build build/libs/vwm_compat-0.2.0.jar
+# Compile, run the unit tests and build build/libs/vwm_compat-0.2.2.jar
 .\gradlew.bat clean test jar
 
 # Run the client with all three mods and the bridge

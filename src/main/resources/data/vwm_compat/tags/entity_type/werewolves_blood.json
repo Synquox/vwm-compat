@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "werewolves:human_werewolf",
+      "required": false
+    },
+    {
+      "id": "werewolves:werewolf_beast",
+      "required": false
+    },
+    {
+      "id": "werewolves:werewolf_survivalist",
+      "required": false
+    },
+    {
+      "id": "werewolves:alpha_werewolf",
+      "required": false
+    }
+  ]
+}

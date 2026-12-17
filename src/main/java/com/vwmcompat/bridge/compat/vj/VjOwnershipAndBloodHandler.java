@@ -5,6 +5,7 @@ import com.vwmcompat.bridge.config.VwmCompatConfig;
 import de.teamlapen.faction.api.event.PlayerFactionEvent;
 import de.teamlapen.faction.api.factions.IFactionPlayerHandler;
 import de.teamlapen.faction.common.core.FactionAttachments;
+import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismFactions;
 import dev.sterner.witchery.content.block.crucible.BloodCrucibleBlockEntity;
 import dev.sterner.witchery.content.entity.LilithEntity;
@@ -42,6 +43,11 @@ public final class VjOwnershipAndBloodHandler {
 
     // Stops the blood events we fire from being routed back into Vampirism again.
     private static final ThreadLocal<Boolean> ROUTING_BLOOD = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    // Vampirism 2.0.0-beta.5 measures one blood stat unit as 100 mB (VReference.FOOD_TO_FLUID_BLOOD).
+    // Keep the Blood Crucible exchange at two blood units per interaction.
+    private static final int CRUCIBLE_EXCHANGE_BLOOD_UNITS = 2;
+    private static final int CRUCIBLE_EXCHANGE_MB = CRUCIBLE_EXCHANGE_BLOOD_UNITS * VReference.FOOD_TO_FLUID_BLOOD;
 
     private static boolean isVampireOrHunter(Player player) {
         return BridgeAdapters.vampirism().isVampirePlayer(player)
@@ -315,16 +321,20 @@ public final class VjOwnershipAndBloodHandler {
         }
         if (!event.getLevel().isClientSide()) {
             if (player.isShiftKeyDown()) {
-                if (BridgeAdapters.vampirism().getPlayerBlood(player) >= 2 && crucible.getBloodAmount() < 3000) {
-                    if (BridgeAdapters.vampirism().usePlayerBlood(player, 2)) {
-                        crucible.addBlood(150);
+                if (BridgeAdapters.vampirism().getPlayerBlood(player) >= CRUCIBLE_EXCHANGE_BLOOD_UNITS
+                        && crucible.getBloodAmount() < 3000) {
+                    if (BridgeAdapters.vampirism().usePlayerBlood(player, CRUCIBLE_EXCHANGE_BLOOD_UNITS)) {
+                        crucible.addBlood(CRUCIBLE_EXCHANGE_MB);
                         player.playSound(SoundEvents.BOTTLE_EMPTY, 0.7F, 0.9F);
                     }
                 }
-            } else if (crucible.getBloodAmount() >= 150) {
-                int drained = crucible.removeBlood(150);
+            } else if (crucible.getBloodAmount() >= CRUCIBLE_EXCHANGE_MB) {
+                int drained = crucible.removeBlood(CRUCIBLE_EXCHANGE_MB);
                 if (drained > 0) {
-                    BridgeAdapters.vampirism().modifyPlayerBlood(player, Math.max(1, drained / 75), 0.5F);
+                    BridgeAdapters.vampirism().modifyPlayerBlood(
+                            player,
+                            Math.max(1, drained / VReference.FOOD_TO_FLUID_BLOOD),
+                            0.5F);
                     player.playSound(SoundEvents.GENERIC_DRINK.value(), 0.7F, 1.0F);
                 }
             }

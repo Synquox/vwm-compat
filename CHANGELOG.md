@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2
+
+- Updated compatibility for Just Another Witchery Remake `0.6.4+mc26.1.2`, MCA Reborn `8.2.2+26.1.2` and Curios API `15.0.1+26.1.2`.
+- Rebuilt against the updated mods; the existing mixin targets and APIs are unchanged, so no source changes were needed.
+
+## 0.2.1
+
+- Updated compatibility for Vampirism `26.1.2-2.0.0-beta.5` and FactionApi `26.1.2-1.0.0-beta.5`, and raised the minimum dependency versions to match.
+- Updated the Vampirism Blood Crucible exchange to beta.5's `100 mB` per blood unit (`VReference.FOOD_TO_FLUID_BLOOD`), so two blood units trade for 200 mB instead of the old 150 mB.
+
 ## 0.2.0
 
 - Updated compatibility for Just Another Witchery Remake `0.6.3+mc26.1.2`, MCA Reborn `8.2.1+26.1.2`, Kotlin for Forge `6.6.0` and Modonomicon `26.1.2-2.25.0`.

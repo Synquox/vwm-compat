@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "witchery:silver_sword",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "werewolves:silver_sword",
+      "required": false
+    },
+    {
+      "id": "werewolves:silver_axe",
+      "required": false
+    },
+    {
+      "id": "werewolves:quarrel_silver",
+      "required": false
+    }
+  ]
+}
