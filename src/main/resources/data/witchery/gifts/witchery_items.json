@@ -1,0 +1,20 @@
+{
+  "conditions": [
+    {
+      "profession": "witchery:fortune_teller",
+      "satisfaction_boost": 20
+    },
+    {
+      "profession": "minecraft:cleric",
+      "satisfaction_boost": 10
+    }
+  ],
+  "items": {
+    "witchery:rowan_berries": 8,
+    "witchery:belladonna_flower": 8,
+    "witchery:mandrake_root": 10,
+    "witchery:wine_glass": 14,
+    "witchery:tarot_deck": 25,
+    "witchery:arthana": 18
+  }
+}

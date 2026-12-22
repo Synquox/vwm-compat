@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "vampirism" },
+    { "type": "neoforge:mod_loaded", "modid": "witchery" },
+    { "type": "neoforge:mod_loaded", "modid": "mca" }
+  ],
+  "parent": "vwm_compat:root",
+  "display": {
+    "icon": { "id": "witchery:blood_crucible" },
+    "title": { "translate": "advancement.vwm_compat.crimson_chalice.title" },
+    "description": { "translate": "advancement.vwm_compat.crimson_chalice.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_crucible": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "witchery:blood_crucible" } ] }
+    }
+  },
+  "requirements": [
+    [ "has_crucible" ]
+  ]
+}

@@ -1,0 +1,125 @@
+name: Bug / Compatibility Report
+description: Report a bug in VWM Compat or a compatibility issue with another mod.
+title: "[Report] <short description>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report a bug in **VWM Compat** or a compatibility problem with another mod.
+        For quick help and modpack support, join the [Discord](https://discord.gg/EkRydGp3Cr).
+
+  - type: dropdown
+    id: report-type
+    attributes:
+      label: What kind of issue is this?
+      options:
+        - Bug in VWM Compat
+        - Compatibility issue with another mod
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the mod is affected?
+      description: Pick the closest match.
+      options:
+        - Vampirism <-> JAWR
+        - Vampirism <-> MCA
+        - JAWR <-> MCA
+        - Werewolves <-> MCA
+        - Simple Voice Chat
+        - Core / configuration
+        - Addons / other
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: other-mod
+    attributes:
+      label: Other mod and version (if applicable)
+      description: Name and exact version of the other mod involved in a compatibility issue.
+      placeholder: e.g. Vampirism 26.1.2-2.0.0-beta.4
+    validations:
+      required: false
+
+  - type: input
+    id: vwm-version
+    attributes:
+      label: VWM Compat version
+      placeholder: e.g. 0.2.2
+    validations:
+      required: true
+
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft / loader version
+      placeholder: e.g. MC 26.1.2 + NeoForge 26.1.2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: sides
+    attributes:
+      label: Where does the issue happen?
+      options:
+        - Client only
+        - Server only
+        - Both client and server
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens?
+      description: Describe the issue. What did you expect to happen, and what actually happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. Observe the issue
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config (if applicable)
+      description: Paste the relevant sections of `config/vwm_compat-common.toml` and the other mod's config, if any.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / crash report
+      description: |
+        Paste relevant logs from `logs/latest.log` or `logs/server.log`, and any crash report from `crash-reports/`.
+        Use triple backticks or a paste site.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I am running the latest version of VWM Compat (and the other mod, if applicable).
+          required: true
+        - label: I tested with only VWM Compat and the other mod (no other mods) to confirm the issue, if this is a compatibility report.
+          required: false

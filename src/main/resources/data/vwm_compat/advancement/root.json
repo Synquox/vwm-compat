@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "vampirism" },
+    { "type": "neoforge:mod_loaded", "modid": "witchery" },
+    { "type": "neoforge:mod_loaded", "modid": "mca" }
+  ],
+  "display": {
+    "icon": { "id": "witchery:wine_glass" },
+    "title": { "translate": "advancement.vwm_compat.root.title" },
+    "description": { "translate": "advancement.vwm_compat.root.desc" },
+    "background": "vampirism:block/dark_stone_bricks",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "enter_world": {
+      "trigger": "minecraft:tick"
+    },
+    "fang": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "vampirism:vampire_fang" } ] }
+    },
+    "garlic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "#c:crops/garlic" } ] }
+    },
+    "cauldron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "witchery:cauldron" } ] }
+    },
+    "ring": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": "mca:wedding_ring" } ] }
+    }
+  },
+  "requirements": [
+    [ "enter_world", "fang", "garlic", "cauldron", "ring" ]
+  ]
+}

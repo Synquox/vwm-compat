@@ -1,0 +1,71 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mixins]]
+config = "vwm_compat.mixins.json"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''
+Compatibility mod for Vampirism 2.0 (+ FactionApi), Just Another Witchery Remake and MCA Reborn on Minecraft 26.1.2 NeoForge, with optional addon support for Werewolves and JAWR: Forbidden Magic. All target mods and addons are optional.
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "factionapi"
+type = "optional"
+versionRange = "[26.1.2-1.0.0-beta.5,26.1.2-2.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "vampirism"
+type = "optional"
+versionRange = "[26.1.2-2.0.0-beta.5,26.1.2-3.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "witchery"
+type = "optional"
+versionRange = "[0.6.0+mc26.1.2,0.7.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "mca"
+type = "optional"
+versionRange = "[8.1.11+26.1.2,9.0.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "werewolves"
+type = "optional"
+versionRange = "[2.0.0,3.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "witchery_forbidden_magic"
+type = "optional"
+versionRange = "[0.6.0+mc26.1.2,0.7.0)"
+ordering = "AFTER"
+side = "BOTH"
