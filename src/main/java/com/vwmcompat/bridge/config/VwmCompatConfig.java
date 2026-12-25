@@ -5,10 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class VwmCompatConfig {
     public static final ModConfigSpec SPEC;
 
-    // Core
     public static final ModConfigSpec.BooleanValue ENABLE_BRIDGE_LOGS;
 
-    // Vampirism x JAWR
     public static final ModConfigSpec.BooleanValue UNIFY_VAMPIRISM_OWNERSHIP;
     public static final ModConfigSpec.BooleanValue ALLOW_VAMPIRE_WEREWOLF_HYBRID;
     public static final ModConfigSpec.BooleanValue ALLOW_VAMPIRE_WITCHCRAFT;
@@ -30,7 +28,6 @@ public final class VwmCompatConfig {
     public static final ModConfigSpec.BooleanValue SUNSTONE_PENDANT_MITIGATES_SUN;
     public static final ModConfigSpec.BooleanValue ALLOW_VAMPIRISM_CRUCIBLE_ABILITIES;
 
-    // Vampirism x MCA
     public static final ModConfigSpec.BooleanValue KEEP_REAL_MCA_VILLAGERS;
     public static final ModConfigSpec.BooleanValue ENABLE_IN_PLACE_CURE;
     public static final ModConfigSpec.BooleanValue VAMPIRE_VILLAGER_SUN_SHELTER;
@@ -42,8 +39,22 @@ public final class VwmCompatConfig {
     public static final ModConfigSpec.BooleanValue RENDER_VILLAGER_VAMPIRE_OVERLAY;
     public static final ModConfigSpec.BooleanValue FACTION_DIALOGUE_REACTIONS;
     public static final ModConfigSpec.BooleanValue RESPECT_BAT_FORM_DIMENSIONS;
+    public static final ModConfigSpec.BooleanValue ENABLE_HUNTER_VILLAGERS;
+    public static final ModConfigSpec.BooleanValue ENABLE_VAMPIRE_VILLAGER_HUNTING;
+    public static final ModConfigSpec.DoubleValue VAMPIRE_VILLAGER_BITE_INFECTION_CHANCE;
+    public static final ModConfigSpec.BooleanValue HUNTER_VILLAGER_BITE_RETALIATION;
+    public static final ModConfigSpec.BooleanValue REQUIRE_THREE_STEP_CURE;
+    public static final ModConfigSpec.BooleanValue ENABLE_FACTION_TRADE_DISCOUNTS;
+    public static final ModConfigSpec.BooleanValue ENABLE_BONUS_FACTION_TRADES;
+    public static final ModConfigSpec.BooleanValue ENABLE_FACTION_COMMAND_RESTRICTIONS;
+    public static final ModConfigSpec.DoubleValue NATURAL_VILLAGE_SPAWN_ALIGNMENT_CHANCE;
+    public static final ModConfigSpec.IntValue VAMPIRE_HUNT_PLAYER_HEART_THRESHOLD;
+    public static final ModConfigSpec.BooleanValue BLOCK_PICKUP_WHILE_INFECTED;
+    public static final ModConfigSpec.BooleanValue ENABLE_FACTION_VISUAL_GEAR;
+    public static final ModConfigSpec.BooleanValue ROMANCE_TENSION_BETWEEN_RIVALS;
+    public static final ModConfigSpec.BooleanValue RENDER_VILLAGER_HUNTER_OVERLAY;
+    public static final ModConfigSpec.BooleanValue RENDER_VAMPIRE_COLLAR;
 
-    // JAWR x MCA
     public static final ModConfigSpec.BooleanValue PRESERVE_MCA_ON_WEREWOLF_TRANSFORM;
     public static final ModConfigSpec.BooleanValue REDIRECT_VILLAGER_VAMPIRISM_TO_BRIDGE;
     public static final ModConfigSpec.BooleanValue ALLOW_TAGLOCK_AND_POPPETS_ON_MCA;
@@ -51,14 +62,23 @@ public final class VwmCompatConfig {
     public static final ModConfigSpec.BooleanValue INTEGRATE_BREWS_WITH_MCA_SOCIAL;
     public static final ModConfigSpec.BooleanValue PRESERVE_FORTUNE_TELLER_PROFESSION;
     public static final ModConfigSpec.BooleanValue GUARDS_IGNORE_NEUTRAL_WITCHES;
+    public static final ModConfigSpec.BooleanValue ENABLE_WITCH_VILLAGERS;
+    public static final ModConfigSpec.BooleanValue WITCH_VILLAGER_CASTING;
+    public static final ModConfigSpec.BooleanValue WITCH_VILLAGER_BREWING;
+    public static final ModConfigSpec.DoubleValue FORTUNE_TELLER_WITCH_CHANCE;
+    public static final ModConfigSpec.BooleanValue ALLOW_COVEN_VILLAGER_RECRUITMENT;
+    public static final ModConfigSpec.BooleanValue SYNC_MCA_COVEN_TO_JAWR;
+    public static final ModConfigSpec.BooleanValue ALLOW_REMOVE_CURSE_CLEAR_WITCH;
+    public static final ModConfigSpec.DoubleValue WITCH_INHERITANCE_CHANCE;
+    public static final ModConfigSpec.BooleanValue WITCH_VILLAGER_HOSTILE_CURSES;
+    public static final ModConfigSpec.BooleanValue RENDER_VILLAGER_WITCH_OVERLAY;
+    public static final ModConfigSpec.BooleanValue RENDER_WITCH_HAT;
 
-    // Three-way
     public static final ModConfigSpec.BooleanValue ALLOW_HYBRID_MCA_VILLAGERS;
     public static final ModConfigSpec.BooleanValue INTEGRATE_POPPETS_AND_GRAVES_FOR_MCA;
     public static final ModConfigSpec.BooleanValue COORDINATE_VILLAGE_FACTION_HOSTILITY;
     public static final ModConfigSpec.BooleanValue PROTECT_OWNED_FAMILIARS_FROM_GUARDS;
 
-    // Addons (Werewolves & JAWR: Forbidden Magic)
     public static final ModConfigSpec.BooleanValue ALLOW_DUAL_WEREWOLF;
     public static final ModConfigSpec.BooleanValue UNIFY_SILVER_AND_WEREWOLF_WEAKNESS;
     public static final ModConfigSpec.BooleanValue KEEP_REAL_MCA_ON_WEREWOLVES_ADDON;
@@ -174,6 +194,51 @@ public final class VwmCompatConfig {
         RESPECT_BAT_FORM_DIMENSIONS = b
                 .comment("Stop MCA player scaling from overriding Bat Form size and eye height.")
                 .define("respectBatFormDimensions", true);
+        ENABLE_HUNTER_VILLAGERS = b
+                .comment("Allow MCA villagers to become vampire hunters on hunter village capture or player enlistment.")
+                .define("enableHunterVillagers", true);
+        ENABLE_VAMPIRE_VILLAGER_HUNTING = b
+                .comment("Allow hungry vampire MCA villagers to hunt and bite nearby targets at night or in shade.")
+                .define("enableVampireVillagerHunting", true);
+        VAMPIRE_VILLAGER_BITE_INFECTION_CHANCE = b
+                .comment("Chance from 0.0 to 1.0 that a vampire MCA villager's bite infects a human MCA villager with Sanguinare.")
+                .defineInRange("vampireVillagerBiteInfectionChance", 0.25, 0.0, 1.0);
+        HUNTER_VILLAGER_BITE_RETALIATION = b
+                .comment("Make hunter MCA villagers poison/apply garlic effects to vampires that bite them.")
+                .define("hunterVillagerBiteRetaliation", true);
+        REQUIRE_THREE_STEP_CURE = b
+                .comment("Require Weakness + Golden Apple followed by a timed cure (accelerated by Garlic Injection) instead of instant one-item curing.")
+                .define("requireThreeStepCure", false);
+        ENABLE_FACTION_TRADE_DISCOUNTS = b
+                .comment("Adjust MCA villager emerald trade prices based on vampire/hunter/witch alignment and coven leadership.")
+                .define("enableFactionTradeDiscounts", true);
+        ENABLE_BONUS_FACTION_TRADES = b
+                .comment("Add a small set of faction-themed bonus trade offers to vampire, hunter, and witch MCA villagers.")
+                .define("enableBonusFactionTrades", true);
+        ENABLE_FACTION_COMMAND_RESTRICTIONS = b
+                .comment("Restrict faction-sensitive MCA commands based on alignment, curing state, and curses such as sterility.")
+                .define("enableFactionCommandRestrictions", true);
+        NATURAL_VILLAGE_SPAWN_ALIGNMENT_CHANCE = b
+                .comment("Chance from 0.0 to 1.0 that a newly spawned MCA villager inside a vampire or hunter village starts aligned to that faction.")
+                .defineInRange("naturalVillageSpawnAlignmentChance", 0.35, 0.0, 1.0);
+        VAMPIRE_HUNT_PLAYER_HEART_THRESHOLD = b
+                .comment("Hungry vampire MCA villagers hunt non-vampire players whose hearts are below this value (-100 to 100).")
+                .defineInRange("vampireHuntPlayerHeartThreshold", -20, -100, 100);
+        BLOCK_PICKUP_WHILE_INFECTED = b
+                .comment("Prevent picking up MCA villagers who are actively infected with Sanguinare.")
+                .define("blockPickupWhileInfected", true);
+        ENABLE_FACTION_VISUAL_GEAR = b
+                .comment("Equip hunter guards/archers and casting witch villagers with faction-appropriate drop-protected gear.")
+                .define("enableFactionVisualGear", true);
+        ROMANCE_TENSION_BETWEEN_RIVALS = b
+                .comment("Add mild heart tension commentary when rival factions (e.g. hunter and vampire) flirt or kiss.")
+                .define("romanceTensionBetweenRivals", false);
+        RENDER_VILLAGER_HUNTER_OVERLAY = b
+                .comment("Draw hunter badge/eye overlays on hunter MCA villagers.")
+                .define("renderVillagerHunterOverlay", true);
+        RENDER_VAMPIRE_COLLAR = b
+                .comment("Render a subtle high collar/brooch detail on vampire MCA villagers.")
+                .define("renderVampireCollar", true);
         b.pop();
 
         b.push("jawr_mca");
@@ -198,6 +263,39 @@ public final class VwmCompatConfig {
         GUARDS_IGNORE_NEUTRAL_WITCHES = b
                 .comment("Stop MCA guards from attacking peaceful coven witches.")
                 .define("guardsIgnoreNeutralWitches", true);
+        ENABLE_WITCH_VILLAGERS = b
+                .comment("Allow MCA villagers (especially fortune tellers) to awaken as witches and join player covens.")
+                .define("enableWitchVillagers", true);
+        WITCH_VILLAGER_CASTING = b
+                .comment("Allow witch MCA villagers to cast defensive hexes and support buffs for allies and their coven leader.")
+                .define("witchVillagerCasting", true);
+        WITCH_VILLAGER_BREWING = b
+                .comment("Allow witch MCA villagers to brew near Witchery cauldrons and altars for ambient buffs and particles.")
+                .define("witchVillagerBrewing", true);
+        FORTUNE_TELLER_WITCH_CHANCE = b
+                .comment("Chance from 0.0 to 1.0 that a fortune teller MCA villager naturally awakens as a witch.")
+                .defineInRange("fortuneTellerWitchChance", 0.6, 0.0, 1.0);
+        ALLOW_COVEN_VILLAGER_RECRUITMENT = b
+                .comment("Allow players to initiate trusted MCA villagers into their coven using Golden Ritual Chalk.")
+                .define("allowCovenVillagerRecruitment", true);
+        SYNC_MCA_COVEN_TO_JAWR = b
+                .comment("Register recruited MCA witch villagers into the leader's JAWR CovenPlayerAttachment so they count toward coven size.")
+                .define("syncMcaCovenToJawr", true);
+        ALLOW_REMOVE_CURSE_CLEAR_WITCH = b
+                .comment("Allow the remove_curse ritual to also revert awakened witch MCA villagers back to mortal.")
+                .define("allowRemoveCurseClearWitch", false);
+        WITCH_INHERITANCE_CHANCE = b
+                .comment("Chance from 0.0 to 1.0 that a child of a witch villager inherits witch affinity.")
+                .defineInRange("witchInheritanceChance", 0.4, 0.0, 1.0);
+        WITCH_VILLAGER_HOSTILE_CURSES = b
+                .comment("Allow hostile witch MCA villagers (or witches with very low hearts) to cast minor curses on players.")
+                .define("witchVillagerHostileCurses", true);
+        RENDER_VILLAGER_WITCH_OVERLAY = b
+                .comment("Draw subtle mystic rune/eye overlays on witch MCA villagers.")
+                .define("renderVillagerWitchOverlay", true);
+        RENDER_WITCH_HAT = b
+                .comment("Render a slim witch hat on witch MCA villagers when no helmet is worn.")
+                .define("renderWitchHat", true);
         b.pop();
 
         b.push("three_way");

@@ -28,11 +28,9 @@ public final class WerewolvesMcaHandler {
         }
         if (!(event.getEntity() instanceof VillagerEntityMCA mca)
                 || mca.level().isClientSide()
-                || (mca.tickCount & 19) != 0) {
+                || (mca.tickCount % 20) != 0) {
             return;
         }
-        // Mirror Werewolves-addon villager flag onto the bridge attachment and clear the addon flag
-        // so MCA villagers never lose their identity to entity replacement.
         WerewolfVillagerAttachment.getOpt(mca).ifPresent(att -> {
             if (att.isWerewolf()) {
                 VillagerSupernaturalData current = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());

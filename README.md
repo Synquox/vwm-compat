@@ -3,15 +3,15 @@
 A NeoForge mod for Minecraft 26.1.2 that makes Vampirism 2.0, Just Another Witchery Remake and MCA Reborn work together, built for the modpack I'm soon releasing. All three mods are optional. The mod starts with any mix of them and only turns on the parts whose mods are installed.
 
 - Mod ID: `vwm_compat`
-- License: `JSAL-1.0.0` (JustPixel Source-Available License v1.0.0 — source-available, not open-source; see [LICENSE](LICENSE))
+- License: `LGPL-3.0-or-later` (GNU Lesser General Public License v3.0 or later; see [LICENSE](LICENSE))
 
 ## Versions
 
 Tested with:
 
 - Vampirism `26.1.2-2.0.0-beta.5` and FactionApi `26.1.2-1.0.0-beta.5`
-- Just Another Witchery Remake `0.6.4+mc26.1.2`. When it is installed it also needs Kotlin for Forge 6.6.0, Curios 15.0.1+26.1.2, Modonomicon 26.1.2-2.25.0 and Lithostitched 1.8.1.
-- MCA Reborn `8.2.2+26.1.2`
+- Just Another Witchery Remake `0.6.6+mc26.1.2`. When it is installed it also needs Kotlin for Forge 6.6.0, Curios 15.0.1+26.1.2, Modonomicon 26.1.2-2.27.1 and Lithostitched 1.8.1.
+- MCA Reborn `8.2.3+26.1.2`
 
 ## What it changes
 
@@ -56,7 +56,7 @@ The config is written to `config/vwm_compat-common.toml` with the sections `core
 ## Building
 
 ```powershell
-# Compile, run the unit tests and build build/libs/vwm_compat-0.2.2.jar
+# Compile, run the unit tests and build build/libs/vwm_compat-0.5.0.jar
 .\gradlew.bat clean test jar
 
 # Run the client with all three mods and the bridge

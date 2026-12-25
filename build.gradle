@@ -94,6 +94,8 @@ dependencies {
     localRuntime("maven.modrinth:curios:${curios_version}") { transitive = false }
     localRuntime("maven.modrinth:modonomicon:${modonomicon_modrinth_version}") { transitive = false }
     localRuntime("maven.modrinth:lithostitched:${lithostitched_version}") { transitive = false }
+    localRuntime("maven.modrinth:werewolves:${werewolves_version}") { transitive = false }
+    localRuntime("maven.modrinth:jawr-forbidden-magic:${forbidden_magic_version}") { transitive = false }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

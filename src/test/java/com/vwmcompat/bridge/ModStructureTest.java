@@ -55,7 +55,13 @@ final class ModStructureTest {
                 "/data/witchery_forbidden_magic/soul_worths/mca_male_villager.json",
                 "/data/witchery_forbidden_magic/soul_worths/vampirism_vampire.json",
                 "/assets/vwm_compat/textures/entity/villager/vampire_overlay.png",
-                "/assets/vwm_compat/textures/entity/villager/werewolf_overlay.png"
+                "/assets/vwm_compat/textures/entity/villager/werewolf_overlay.png",
+                "/assets/vwm_compat/textures/entity/villager/hunter_overlay.png",
+                "/assets/vwm_compat/textures/entity/villager/witch_overlay.png",
+                "/assets/vwm_compat/textures/entity/villager/curing_overlay.png",
+                "/assets/vwm_compat/textures/entity/villager/cursed_overlay.png",
+                "/assets/vwm_compat/textures/entity/villager/witch_hat.png",
+                "/assets/vwm_compat/textures/entity/villager/vampire_collar.png"
         };
         for (String p : paths) {
             assertNotNull(ModStructureTest.class.getResource(p), "Expected resource missing: " + p);

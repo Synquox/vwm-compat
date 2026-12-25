@@ -11,15 +11,26 @@ import java.util.Map;
 public record RevivalSnapshotData(
         VillagerSupernaturalData supernatural,
         VillagerCursesData curses,
+        VillagerWitchData witch,
         long snapshotGameTime
 ) {
     public static final RevivalSnapshotData EMPTY =
-            new RevivalSnapshotData(VillagerSupernaturalData.EMPTY, VillagerCursesData.EMPTY, 0L);
+            new RevivalSnapshotData(VillagerSupernaturalData.EMPTY, VillagerCursesData.EMPTY, VillagerWitchData.EMPTY, 0L);
+
+    public RevivalSnapshotData(
+            VillagerSupernaturalData supernatural,
+            VillagerCursesData curses,
+            long snapshotGameTime
+    ) {
+        this(supernatural, curses, VillagerWitchData.EMPTY, snapshotGameTime);
+    }
 
     public static final Codec<RevivalSnapshotData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     VillagerSupernaturalData.MAP_CODEC.forGetter(RevivalSnapshotData::supernatural),
                     VillagerCursesData.MAP_CODEC.forGetter(RevivalSnapshotData::curses),
+                    VillagerWitchData.MAP_CODEC.codec().optionalFieldOf("witch", VillagerWitchData.EMPTY)
+                            .forGetter(RevivalSnapshotData::witch),
                     Codec.LONG.optionalFieldOf("snapshot_game_time", 0L)
                             .forGetter(RevivalSnapshotData::snapshotGameTime)
             ).apply(instance, RevivalSnapshotData::new)

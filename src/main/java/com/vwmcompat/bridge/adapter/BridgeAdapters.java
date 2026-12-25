@@ -19,6 +19,8 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 
+import java.util.UUID;
+
 public final class BridgeAdapters {
     private static IVampirismAdapter vampirism = NoopVampirism.INSTANCE;
     private static IJawrAdapter jawr = NoopJawr.INSTANCE;
@@ -115,6 +117,9 @@ public final class BridgeAdapters {
         @Override public boolean isInVampireVillage(LivingEntity entity) { return false; }
         @Override public boolean isInHunterVillage(LivingEntity entity) { return false; }
         @Override public boolean modifyPlayerBlood(Player player, int deltaBlood, float saturation) { return false; }
+        @Override public boolean isDisguisedAsVampire(Player player) { return false; }
+        @Override public void applyGarlicRetaliation(LivingEntity target, int durationTicks, int amplifier) {}
+        @Override public void applyExposedEffect(LivingEntity target, int durationTicks) {}
     }
 
     private enum NoopJawr implements IJawrAdapter {
@@ -127,6 +132,11 @@ public final class BridgeAdapters {
         @Override public boolean isVampireMob(LivingEntity entity) { return false; }
         @Override public boolean isCovenWitch(LivingEntity entity) { return false; }
         @Override public boolean isBoundFamiliar(LivingEntity entity) { return false; }
+        @Override public boolean isWitchcraftPractitioner(Player player) { return false; }
+        @Override public boolean hasGrotesqueEffect(Player player) { return false; }
+        @Override public boolean tryApplyCurseToPlayer(Player player, String curseId, int durationTicks) { return false; }
+        @Override public void registerCovenVillager(Player leader, LivingEntity villager) {}
+        @Override public void removeCovenVillager(Player leader, UUID villagerUuid) {}
     }
 
     private enum NoopMca implements IMcaAdapter {

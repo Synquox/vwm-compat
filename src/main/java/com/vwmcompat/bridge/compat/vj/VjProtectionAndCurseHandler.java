@@ -27,20 +27,28 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Set;
+import java.util.UUID;
 
 public final class VjProtectionAndCurseHandler {
-    private static final Set<String> PROTECTED_DAMAGE_IDS = Set.of(
+    public static final Set<String> PROTECTED_DAMAGE_IDS = Set.of(
             "vampirism:dbno",
-            "vampirism:no_blood",
+            "vampirism:blood_loss",
             "vampirism:stake",
             "factionapi:leave_faction"
     );
 
     private static final String LIGHT_FLIGHT_TAG = "vwm_compat_light_flight";
 
-    private static final ThreadLocal<DamageSource> ACTIVE_INCOMING_SOURCE = new ThreadLocal<>();
-    private static final ThreadLocal<DamageSource> ACTIVE_DEATH_SOURCE = new ThreadLocal<>();
+    private record ActiveDamage(UUID entityId, DamageSource source) {
+    }
+
+    private static final ThreadLocal<Deque<ActiveDamage>> ACTIVE_INCOMING_SOURCES =
+            ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<Deque<ActiveDamage>> ACTIVE_DEATH_SOURCES =
+            ThreadLocal.withInitial(ArrayDeque::new);
 
     private static boolean isProtectedSource(DamageSource source) {
         if (source == null) {
@@ -73,22 +81,34 @@ public final class VjProtectionAndCurseHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onLivingIncomingDamageStart(LivingIncomingDamageEvent event) {
-        ACTIVE_INCOMING_SOURCE.set(event.getSource());
+        ACTIVE_INCOMING_SOURCES.get().push(new ActiveDamage(event.getEntity().getUUID(), event.getSource()));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public void onLivingIncomingDamageEnd(LivingIncomingDamageEvent event) {
-        ACTIVE_INCOMING_SOURCE.remove();
+        Deque<ActiveDamage> stack = ACTIVE_INCOMING_SOURCES.get();
+        if (!stack.isEmpty()) {
+            stack.pop();
+        }
+        if (stack.isEmpty()) {
+            ACTIVE_INCOMING_SOURCES.remove();
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onLivingDeathStart(LivingDeathEvent event) {
-        ACTIVE_DEATH_SOURCE.set(event.getSource());
+        ACTIVE_DEATH_SOURCES.get().push(new ActiveDamage(event.getEntity().getUUID(), event.getSource()));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public void onLivingDeathEnd(LivingDeathEvent event) {
-        ACTIVE_DEATH_SOURCE.remove();
+        Deque<ActiveDamage> stack = ACTIVE_DEATH_SOURCES.get();
+        if (!stack.isEmpty()) {
+            stack.pop();
+        }
+        if (stack.isEmpty()) {
+            ACTIVE_DEATH_SOURCES.remove();
+        }
     }
 
     @SubscribeEvent
@@ -96,8 +116,8 @@ public final class VjProtectionAndCurseHandler {
         if (!VwmCompatConfig.GUARD_POPPET_DAMAGE_LOOPS.get()) {
             return;
         }
-        DamageSource source = ACTIVE_INCOMING_SOURCE.get();
-        if (isProtectedSource(source)) {
+        ActiveDamage active = ACTIVE_INCOMING_SOURCES.get().peek();
+        if (active != null && active.entityId().equals(event.getOwner().getUUID()) && isProtectedSource(active.source())) {
             event.setCanceled(true);
         }
     }
@@ -107,8 +127,8 @@ public final class VjProtectionAndCurseHandler {
         if (!VwmCompatConfig.GUARD_POPPET_DAMAGE_LOOPS.get()) {
             return;
         }
-        DamageSource source = ACTIVE_DEATH_SOURCE.get();
-        if (isProtectedSource(source)) {
+        ActiveDamage active = ACTIVE_DEATH_SOURCES.get().peek();
+        if (active != null && active.entityId().equals(event.getOwner().getUUID()) && isProtectedSource(active.source())) {
             event.setCanceled(true);
         }
     }
@@ -165,7 +185,6 @@ public final class VjProtectionAndCurseHandler {
         if (player.level().isClientSide()) {
             return;
         }
-        // Keep flight if Light Infusion is still active; the tick handler revokes it when the infusion ends.
         var lightData = LightInfusionPlayerAttachment.isInvisible(player);
         if (lightData.isInvisible() && !player.getAbilities().mayfly) {
             player.getAbilities().mayfly = true;
@@ -185,7 +204,9 @@ public final class VjProtectionAndCurseHandler {
             player.getPersistentData().putBoolean(LIGHT_FLIGHT_TAG, false);
             return;
         }
-        if (LightInfusionPlayerAttachment.isInvisible(player).isInvisible() || isInBatForm(player)) {
+        if (LightInfusionPlayerAttachment.isInvisible(player).isInvisible()
+                || isInBatForm(player)
+                || player.getVehicle() instanceof BroomEntity) {
             return;
         }
         player.getAbilities().mayfly = false;
@@ -205,7 +226,7 @@ public final class VjProtectionAndCurseHandler {
             if (isInBatForm(player)) {
                 player.getData(FactionAttachments.FACTION_PLAYER_HANDLER)
                         .factionPlayer(VampirismFactions.VAMPIRE)
-                        .ifPresent(vp -> vp.getActionHandler().deactivateAllActions());
+                        .ifPresent(vp -> vp.getActionHandler().deactivateAction(VampireActions.BAT_FORM));
             }
         }
     }

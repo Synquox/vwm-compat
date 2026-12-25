@@ -31,4 +31,10 @@ public interface IVampirismAdapter {
     boolean isInHunterVillage(LivingEntity entity);
 
     boolean modifyPlayerBlood(Player player, int deltaBlood, float saturation);
+
+    boolean isDisguisedAsVampire(Player player);
+
+    void applyGarlicRetaliation(LivingEntity target, int durationTicks, int amplifier);
+
+    void applyExposedEffect(LivingEntity target, int durationTicks);
 }

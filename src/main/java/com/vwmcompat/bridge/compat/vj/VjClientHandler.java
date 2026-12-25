@@ -24,9 +24,7 @@ public final class VjClientHandler {
         Minecraft mc = Minecraft.getInstance();
         KeyMapping vampSuck = findKey(mc, "key.vampirism.suck_blood");
         KeyMapping jawrWheel = findKey(mc, "key.witchery.open_ability_selection");
-        if (vampSuck != null && jawrWheel != null
-                && !vampSuck.isUnbound()
-                && vampSuck.getKey().equals(jawrWheel.getKey())) {
+        if (sameBinding(vampSuck, jawrWheel)) {
             warnedThisSession = true;
             event.getPlayer().sendSystemMessage(
                     Component.translatable("vwm_compat.message.keybind_v_conflict_hint")
@@ -48,7 +46,6 @@ public final class VjClientHandler {
         if (player == null) {
             return;
         }
-        // Only block the wheel for players who get nothing from it and share the V key.
         if (VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()
                 && BridgeAdapters.vampirism().isVampirePlayer(player)
                 && BridgeAdapters.jawr().getWerewolfLevel(player) <= 0
@@ -56,10 +53,17 @@ public final class VjClientHandler {
                 && AbilityPlayerAttachment.INSTANCE.getSelectableAbilities(player).isEmpty()) {
             KeyMapping vampSuck = findKey(mc, "key.vampirism.suck_blood");
             KeyMapping jawrWheel = findKey(mc, "key.witchery.open_ability_selection");
-            if (vampSuck != null && jawrWheel != null && vampSuck.getKey().equals(jawrWheel.getKey())) {
+            if (sameBinding(vampSuck, jawrWheel)) {
                 event.setCanceled(true);
             }
         }
+    }
+
+    private static boolean sameBinding(KeyMapping a, KeyMapping b) {
+        return a != null && b != null
+                && !a.isUnbound()
+                && a.getKey().equals(b.getKey())
+                && a.getKeyModifier().equals(b.getKeyModifier());
     }
 
     private static KeyMapping findKey(Minecraft mc, String keyName) {

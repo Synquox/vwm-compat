@@ -15,6 +15,9 @@
     "witchery:mandrake_root": 10,
     "witchery:wine_glass": 14,
     "witchery:tarot_deck": 25,
-    "witchery:arthana": 18
+    "witchery:arthana": 18,
+    "witchery:golden_ritual_chalk": 22,
+    "witchery:ritual_chalk": 12,
+    "witchery:mutandis": 14
   }
 }

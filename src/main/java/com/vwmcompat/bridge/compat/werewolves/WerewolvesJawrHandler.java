@@ -72,6 +72,7 @@ public final class WerewolvesJawrHandler {
     }
 
     @SubscribeEvent
+    @SuppressWarnings("removal")
     public void onSilverWeaponDamage(LivingIncomingDamageEvent event) {
         if (!VwmCompatConfig.UNIFY_SILVER_AND_WEREWOLF_WEAKNESS.get()) {
             return;
@@ -79,7 +80,13 @@ public final class WerewolvesJawrHandler {
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) {
             return;
         }
-        ItemStack weapon = attacker.getMainHandItem();
+        ItemStack weapon = event.getSource().getWeaponItem();
+        if (weapon == null || weapon.isEmpty()) {
+            if (!event.getSource().isDirect()) {
+                return;
+            }
+            weapon = attacker.getMainHandItem();
+        }
         if (weapon.isEmpty()) {
             return;
         }
@@ -110,11 +117,14 @@ public final class WerewolvesJawrHandler {
         return "witchery:silver_sword".equals(id);
     }
 
+    @SuppressWarnings("removal")
     private static boolean isWerewolvesSilverWeapon(ItemStack stack) {
         if (stack.getItem() instanceof ISilverItem || stack.is(WEREWOLVES_SILVER_TOOLS)) {
             return true;
         }
         String id = stack.typeHolder().unwrapKey().map(k -> k.identifier().toString()).orElse("");
-        return "werewolves:silver_sword".equals(id) || "werewolves:quarrel_silver".equals(id);
+        return "werewolves:silver_sword".equals(id)
+                || "werewolves:silver_axe".equals(id)
+                || "werewolves:quarrel_silver".equals(id);
     }
 }

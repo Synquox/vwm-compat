@@ -28,10 +28,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -41,11 +43,10 @@ public final class VjOwnershipAndBloodHandler {
     private static final TagKey<Item> GARLIC_CROPS =
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "crops/garlic"));
 
-    // Stops the blood events we fire from being routed back into Vampirism again.
+    // prevent event loops
     private static final ThreadLocal<Boolean> ROUTING_BLOOD = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
-    // Vampirism 2.0.0-beta.5 measures one blood stat unit as 100 mB (VReference.FOOD_TO_FLUID_BLOOD).
-    // Keep the Blood Crucible exchange at two blood units per interaction.
+    // 1 blood unit = 100 mB in vampirism, crucible gives 2
     private static final int CRUCIBLE_EXCHANGE_BLOOD_UNITS = 2;
     private static final int CRUCIBLE_EXCHANGE_MB = CRUCIBLE_EXCHANGE_BLOOD_UNITS * VReference.FOOD_TO_FLUID_BLOOD;
 
@@ -59,13 +60,11 @@ public final class VjOwnershipAndBloodHandler {
         String type = event.getAfflictionType();
         Player player = event.getPlayer();
 
-        // Vampirism owns player vampirism.
         if ("vampire".equals(type) && VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()) {
             event.preventLevelUp();
             return;
         }
 
-        // Vampires and hunters cannot also become werewolves.
         if ("werewolf".equals(type)
                 && !VwmCompatConfig.ALLOW_VAMPIRE_WEREWOLF_HYBRID.get()
                 && isVampireOrHunter(player)) {
@@ -120,8 +119,15 @@ public final class VjOwnershipAndBloodHandler {
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        Player player = event.getEntity();
-        // Clear leftover JAWR vampire data so it does not tick a second time.
+        clearLegacyJawrVampireData(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public void onFactionLevelChanged(PlayerFactionEvent.FactionLevelChanged event) {
+        clearLegacyJawrVampireData(event.getPlayerHandler().asEntity());
+    }
+
+    private static void clearLegacyJawrVampireData(Player player) {
         if (VwmCompatConfig.UNIFY_VAMPIRISM_OWNERSHIP.get()
                 && BridgeAdapters.vampirism().isVampirePlayer(player)) {
             var data = VampirePlayerAttachment.getData(player);
@@ -209,22 +215,24 @@ public final class VjOwnershipAndBloodHandler {
                 return;
             }
         }
-        // remove_curse is still allowed; the config decides whether it also cures vampirism.
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onCureAfflictions(AfflictionEvent.CureAfflictions event) {
         Player player = event.getPlayer();
         if (!BridgeAdapters.vampirism().isVampirePlayer(player)) {
             return;
         }
         if (VwmCompatConfig.ALLOW_JAWR_CURE_VAMPIRISM.get()) {
+            if (player.level().isClientSide()) {
+                return;
+            }
             IFactionPlayerHandler handler = player.getData(FactionAttachments.FACTION_PLAYER_HANDLER);
             if (handler.canLeaveFaction()) {
                 handler.leaveFaction(false);
                 event.markCured("vampirism:vampire");
             }
-        } else {
+        } else if (event.getCuredTypes().isEmpty()) {
             player.sendOverlayMessage(
                     Component.translatable("vwm_compat.message.jawr_cure_blocked")
                             .withStyle(ChatFormatting.GOLD)
@@ -319,6 +327,10 @@ public final class VjOwnershipAndBloodHandler {
         if (!stack.isEmpty()) {
             return;
         }
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        boolean transferred = false;
         if (!event.getLevel().isClientSide()) {
             if (player.isShiftKeyDown()) {
                 if (BridgeAdapters.vampirism().getPlayerBlood(player) >= CRUCIBLE_EXCHANGE_BLOOD_UNITS
@@ -326,6 +338,7 @@ public final class VjOwnershipAndBloodHandler {
                     if (BridgeAdapters.vampirism().usePlayerBlood(player, CRUCIBLE_EXCHANGE_BLOOD_UNITS)) {
                         crucible.addBlood(CRUCIBLE_EXCHANGE_MB);
                         player.playSound(SoundEvents.BOTTLE_EMPTY, 0.7F, 0.9F);
+                        transferred = true;
                     }
                 }
             } else if (crucible.getBloodAmount() >= CRUCIBLE_EXCHANGE_MB) {
@@ -336,10 +349,23 @@ public final class VjOwnershipAndBloodHandler {
                             Math.max(1, drained / VReference.FOOD_TO_FLUID_BLOOD),
                             0.5F);
                     player.playSound(SoundEvents.GENERIC_DRINK.value(), 0.7F, 1.0F);
+                    transferred = true;
                 }
             }
+            if (transferred) {
+                event.setCancellationResult(InteractionResult.SUCCESS);
+                event.setCanceled(true);
+            }
+        } else {
+            boolean canDeposit = player.isShiftKeyDown()
+                    && BridgeAdapters.vampirism().getPlayerBlood(player) >= CRUCIBLE_EXCHANGE_BLOOD_UNITS
+                    && crucible.getBloodAmount() < 3000;
+            boolean canWithdraw = !player.isShiftKeyDown()
+                    && crucible.getBloodAmount() >= CRUCIBLE_EXCHANGE_MB;
+            if (canDeposit || canWithdraw) {
+                event.setCancellationResult(InteractionResult.SUCCESS);
+                event.setCanceled(true);
+            }
         }
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
     }
 }

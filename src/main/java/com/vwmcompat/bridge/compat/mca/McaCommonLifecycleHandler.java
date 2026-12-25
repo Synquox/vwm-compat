@@ -1,11 +1,12 @@
 package com.vwmcompat.bridge.compat.mca;
 
 import com.vwmcompat.bridge.VwmCompatMod;
+import com.vwmcompat.bridge.adapter.BridgeAdapters;
 import com.vwmcompat.bridge.config.VwmCompatConfig;
 import com.vwmcompat.bridge.data.RevivalSnapshotData;
-import com.vwmcompat.bridge.data.SupernaturalAlignment;
 import com.vwmcompat.bridge.data.VillagerCursesData;
 import com.vwmcompat.bridge.data.VillagerSupernaturalData;
+import com.vwmcompat.bridge.data.VillagerWitchData;
 import com.vwmcompat.bridge.data.VwmCompatAttachments;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.resources.Identifier;
@@ -19,34 +20,58 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
+import java.util.Map;
+
 public final class McaCommonLifecycleHandler {
     private static final Identifier WEREWOLF_DAMAGE_MOD =
             Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "villager_werewolf_damage");
     private static final Identifier WEREWOLF_SPEED_MOD =
             Identifier.fromNamespaceAndPath(VwmCompatMod.MOD_ID, "villager_werewolf_speed");
 
+    // only match recent deaths so reused names dont inherit old state
+    private static final long NAME_SNAPSHOT_MAX_AGE_TICKS = 24_000L; // 1 Minecraft day
+    private static final long UUID_SNAPSHOT_MAX_AGE_TICKS = 24_000L * 30L; // 30 Minecraft days
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onVillagerDeath(LivingDeathEvent event) {
-        if (event.isCanceled() || !VwmCompatConfig.PRESERVE_STATE_ACROSS_REVIVAL.get()) {
+        if (event.isCanceled()) {
             return;
         }
         if (!(event.getEntity() instanceof VillagerEntityMCA mca)
                 || !(mca.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-        VillagerSupernaturalData sup = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
-        VillagerCursesData curses = mca.getData(VwmCompatAttachments.VILLAGER_CURSES.get());
-        if (!sup.isSupernatural() && curses.isEmpty()) {
+        FactionGearManager.clearTaggedGear(mca);
+
+        VillagerWitchData witch = mca.getData(VwmCompatAttachments.VILLAGER_WITCH.get());
+        if (witch.covenMember()) {
+            witch.covenLeader().ifPresent(leaderUuid -> {
+                var leader = serverLevel.getServer().getPlayerList().getPlayer(leaderUuid);
+                if (leader != null) {
+                    BridgeAdapters.jawr().removeCovenVillager(leader, mca.getUUID());
+                }
+            });
+        }
+        if (!VwmCompatConfig.PRESERVE_STATE_ACROSS_REVIVAL.get()) {
             return;
         }
-        RevivalSnapshotData snapshot = new RevivalSnapshotData(sup, curses, serverLevel.getGameTime());
-        RevivalSnapshotData.WorldIndex index = serverLevel.getData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get());
+        VillagerSupernaturalData sup = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
+        VillagerCursesData curses = mca.getData(VwmCompatAttachments.VILLAGER_CURSES.get());
+        if (!sup.isSupernatural() && curses.isEmpty() && !witch.isWitch()) {
+            return;
+        }
+        ServerLevel snapshotLevel = serverLevel.getServer().overworld();
+        RevivalSnapshotData snapshot = new RevivalSnapshotData(sup, curses, witch, snapshotLevel.getGameTime());
+        RevivalSnapshotData.WorldIndex index = pruneExpired(
+                snapshotLevel.getData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get()),
+                snapshotLevel.getGameTime()
+        );
         index = index.put(mca.getUUID().toString(), snapshot);
         String name = mca.getName().getString();
         if (!name.isEmpty()) {
             index = index.put("name:" + name, snapshot);
         }
-        serverLevel.setData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get(), index);
+        snapshotLevel.setData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get(), index);
     }
 
     @SubscribeEvent
@@ -60,28 +85,72 @@ public final class McaCommonLifecycleHandler {
         }
         VillagerSupernaturalData currentSup = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
         VillagerCursesData currentCurses = mca.getData(VwmCompatAttachments.VILLAGER_CURSES.get());
-        if (currentSup.isSupernatural() || !currentCurses.isEmpty() || currentSup.curedBefore()) {
+        VillagerWitchData currentWitch = mca.getData(VwmCompatAttachments.VILLAGER_WITCH.get());
+        if (currentSup.isSupernatural() || !currentCurses.isEmpty() || currentSup.curedBefore() || currentWitch.isWitch()) {
             return;
         }
 
-        RevivalSnapshotData.WorldIndex index = serverLevel.getData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get());
-        if (index.entries().isEmpty()) {
+        ServerLevel snapshotLevel = serverLevel.getServer().overworld();
+        RevivalSnapshotData.WorldIndex originalIndex = snapshotLevel.getData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get());
+        if (originalIndex.entries().isEmpty()) {
             return;
         }
+        long now = snapshotLevel.getGameTime();
+        RevivalSnapshotData.WorldIndex index = pruneExpired(originalIndex, now);
         String uuidKey = mca.getUUID().toString();
         String nameKey = "name:" + mca.getName().getString();
         RevivalSnapshotData snapshot = index.entries().get(uuidKey);
         String matchedKey = uuidKey;
         if (snapshot == null && mca.tickCount < 20) {
-            snapshot = index.entries().get(nameKey);
-            matchedKey = nameKey;
+            RevivalSnapshotData byName = index.entries().get(nameKey);
+            if (byName != null && (now - byName.snapshotGameTime()) <= NAME_SNAPSHOT_MAX_AGE_TICKS) {
+                snapshot = byName;
+                matchedKey = nameKey;
+            }
         }
         if (snapshot != null) {
             mca.setData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get(), snapshot.supernatural());
             mca.setData(VwmCompatAttachments.VILLAGER_CURSES.get(), snapshot.curses());
+            if (snapshot.witch() != null && snapshot.witch().isWitch()) {
+                mca.setData(VwmCompatAttachments.VILLAGER_WITCH.get(), snapshot.witch());
+                if (snapshot.witch().covenMember()) {
+                    snapshot.witch().covenLeader().ifPresent(leaderUuid -> {
+                        var leader = serverLevel.getServer().getPlayerList().getPlayer(leaderUuid);
+                        if (leader != null) {
+                            BridgeAdapters.jawr().registerCovenVillager(leader, mca);
+                        }
+                    });
+                }
+            }
             index = index.remove(uuidKey).remove(matchedKey);
-            serverLevel.setData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get(), index);
+            if (matchedKey.equals(nameKey)) {
+                final RevivalSnapshotData matchedSnapshot = snapshot;
+                for (Map.Entry<String, RevivalSnapshotData> entry : index.entries().entrySet()) {
+                    if (!entry.getKey().startsWith("name:") && matchedSnapshot.equals(entry.getValue())) {
+                        index = index.remove(entry.getKey());
+                    }
+                }
+            }
+            snapshotLevel.setData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get(), index);
+        } else if (index != originalIndex) {
+            snapshotLevel.setData(VwmCompatAttachments.REVIVAL_SNAPSHOTS.get(), index);
         }
+    }
+
+    private static RevivalSnapshotData.WorldIndex pruneExpired(RevivalSnapshotData.WorldIndex index, long now) {
+        if (index.entries().isEmpty()) {
+            return index;
+        }
+        RevivalSnapshotData.WorldIndex updated = index;
+        for (Map.Entry<String, RevivalSnapshotData> entry : index.entries().entrySet()) {
+            String key = entry.getKey();
+            long maxAge = key.startsWith("name:") ? NAME_SNAPSHOT_MAX_AGE_TICKS : UUID_SNAPSHOT_MAX_AGE_TICKS;
+            long age = now - entry.getValue().snapshotGameTime();
+            if (age > maxAge) {
+                updated = updated.remove(key);
+            }
+        }
+        return updated;
     }
 
     @SubscribeEvent
@@ -90,18 +159,18 @@ public final class McaCommonLifecycleHandler {
                 || !(mca.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-        if ((mca.tickCount & 19) != 0) {
+        if ((mca.tickCount % 20) != 0) {
             return;
         }
+        FactionGearManager.syncGear(mca);
         VillagerSupernaturalData data = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
         if (data.isWerewolf() && VwmCompatConfig.PRESERVE_MCA_ON_WEREWOLF_TRANSFORM.get()) {
             boolean fullMoonNight = isFullMoonNight(serverLevel);
             if (fullMoonNight != data.transformed()) {
-                data = new VillagerSupernaturalData(
-                        SupernaturalAlignment.WEREWOLF,
-                        Math.max(1, data.factionLevel()),
-                        0, 0, fullMoonNight, data.curedBefore()
-                );
+                data = data.withTransformed(fullMoonNight);
+                if (data.factionLevel() < 1) {
+                    data = data.withFactionLevel(1);
+                }
                 mca.setData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get(), data);
             }
             applyWerewolfModifiers(mca, data.transformed());

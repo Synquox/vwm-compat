@@ -7,8 +7,11 @@ import de.teamlapen.faction.common.core.FactionAttachments;
 import de.teamlapen.faction.common.util.TotemHelper;
 import de.teamlapen.vampirism.api.VampirismFactions;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampirePlayer;
+import de.teamlapen.vampirism.common.core.ModEffects;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.actions.VampireActions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -120,5 +123,21 @@ public final class GuardedVampirismAdapter implements IVampirismAdapter {
         }
         vampirePlayer.getBloodStats().addBlood(deltaBlood, saturation);
         return true;
+    }
+
+    @Override
+    public boolean isDisguisedAsVampire(Player player) {
+        return player.hasEffect(ModEffects.DISGUISE_AS_VAMPIRE);
+    }
+
+    @Override
+    public void applyGarlicRetaliation(LivingEntity target, int durationTicks, int amplifier) {
+        target.addEffect(new MobEffectInstance(ModEffects.GARLIC, durationTicks, amplifier));
+        target.addEffect(new MobEffectInstance(MobEffects.POISON, Math.max(60, durationTicks / 2), 0));
+    }
+
+    @Override
+    public void applyExposedEffect(LivingEntity target, int durationTicks) {
+        target.addEffect(new MobEffectInstance(ModEffects.EXPOSED, durationTicks, 0));
     }
 }

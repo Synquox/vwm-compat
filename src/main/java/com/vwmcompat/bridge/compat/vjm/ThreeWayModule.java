@@ -20,18 +20,9 @@ public final class ThreeWayModule {
 
     public static final class ThreeWayEvents {
         @SubscribeEvent
-        public void onMcaVillagerPoppetDamage(PoppetEvent.Damage event) {
-            if (!VwmCompatConfig.ALLOW_TAGLOCK_AND_POPPETS_ON_MCA.get()
-                    && event.getOwner() instanceof VillagerEntityMCA) {
-                event.setCanceled(true);
-            }
-        }
-
-        @SubscribeEvent
         public void onMcaVillagerDeathPoppet(PoppetEvent.DeathProtection event) {
             if (event.getOwner() instanceof VillagerEntityMCA
-                    && (!VwmCompatConfig.ALLOW_TAGLOCK_AND_POPPETS_ON_MCA.get()
-                    || !VwmCompatConfig.INTEGRATE_POPPETS_AND_GRAVES_FOR_MCA.get())) {
+                    && !VwmCompatConfig.INTEGRATE_POPPETS_AND_GRAVES_FOR_MCA.get()) {
                 event.setCanceled(true);
             }
         }

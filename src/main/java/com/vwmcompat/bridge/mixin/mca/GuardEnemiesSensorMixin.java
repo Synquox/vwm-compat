@@ -13,7 +13,6 @@ import java.util.Optional;
 
 @Mixin(GuardEnemiesSensor.class)
 public abstract class GuardEnemiesSensorMixin {
-    // MCA calls this overload as isGuardEnemy(candidate, guard).
     @Inject(
             method = "isGuardEnemy(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;)Z",
             at = @At("HEAD"),
@@ -30,7 +29,6 @@ public abstract class GuardEnemiesSensorMixin {
         }
     }
 
-    // MCA 8.1.x used this three-argument overload; keep optional for backward compatibility.
     @Inject(
             method = "isGuardEnemy(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;)Z",
             at = @At("HEAD"),
@@ -49,7 +47,6 @@ public abstract class GuardEnemiesSensorMixin {
         }
     }
 
-    // MCA 8.2.1+ routes selectBestGuardEnemy directly through getPriority(candidate, guard, followedPlayer, configuredPriority).
     @Inject(
             method = "getPriority(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/Optional;Ljava/util/Optional;)I",
             at = @At("HEAD"),

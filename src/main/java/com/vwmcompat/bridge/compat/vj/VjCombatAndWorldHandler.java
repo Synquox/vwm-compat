@@ -31,7 +31,6 @@ public final class VjCombatAndWorldHandler {
         if (event.getLevel().isClientSide()) {
             return;
         }
-        // Hunters can detect hostile JAWR werewolves. The custom goal types make this idempotent.
         if (event.getEntity() instanceof HunterBaseEntity hunter && VwmCompatConfig.HUNTERS_HUNT_WEREWOLVES.get()) {
             if (!hasTargetGoal(hunter, WerewolfTargetGoal.class)) {
                 hunter.targetSelector.addGoal(4, new WerewolfTargetGoal(hunter));
@@ -50,14 +49,17 @@ public final class VjCombatAndWorldHandler {
     private static final class WerewolfTargetGoal extends NearestAttackableTargetGoal<WerewolfEntity> {
         private WerewolfTargetGoal(HunterBaseEntity hunter) {
             super(hunter, WerewolfEntity.class, true,
-                    (target, level) -> target != null && target.isAlive());
+                    (target, level) -> VwmCompatConfig.HUNTERS_HUNT_WEREWOLVES.get()
+                            && target != null
+                            && target.isAlive());
         }
     }
 
     private static final class WerewolfPlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
         private WerewolfPlayerTargetGoal(HunterBaseEntity hunter) {
             super(hunter, Player.class, true,
-                    (target, level) -> target instanceof Player p
+                    (target, level) -> VwmCompatConfig.HUNTERS_HUNT_WEREWOLVES.get()
+                            && target instanceof Player p
                             && BridgeAdapters.jawr().isWerewolfPlayer(p)
                             && !BridgeAdapters.vampirism().isHunterPlayer(p));
         }
@@ -71,7 +73,6 @@ public final class VjCombatAndWorldHandler {
             return;
         }
 
-        // Minions never attack their owner's familiar.
         if (VwmCompatConfig.PROTECT_FAMILIARS_FROM_MINIONS.get()
                 && attacker instanceof IMinionEntity minion
                 && BridgeAdapters.jawr().isBoundFamiliar(newTarget)) {
@@ -81,8 +82,11 @@ public final class VjCombatAndWorldHandler {
             }
         }
 
-        // Hunters leave peaceful witches alone.
         if (attacker instanceof HunterBaseEntity) {
+            if (newTarget instanceof WerewolfEntity && !VwmCompatConfig.HUNTERS_HUNT_WEREWOLVES.get()) {
+                event.setCanceled(true);
+                return;
+            }
             if (newTarget instanceof Player targetPlayer) {
                 boolean isWerewolf = BridgeAdapters.jawr().isWerewolfPlayer(targetPlayer);
                 if (isWerewolf && !VwmCompatConfig.HUNTERS_HUNT_WEREWOLVES.get()) {
@@ -99,7 +103,6 @@ public final class VjCombatAndWorldHandler {
             }
         }
 
-        // JAWR witch hunters do not ambush Vampirism hunters.
         if (attacker instanceof HunterEntity && newTarget instanceof Player targetPlayer) {
             if (BridgeAdapters.vampirism().isHunterPlayer(targetPlayer)) {
                 event.setCanceled(true);

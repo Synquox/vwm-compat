@@ -55,8 +55,13 @@ public abstract class VillagerWerewolfHandlerMixin {
         }
         VillagerSupernaturalData data = mca.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
         if (VwmCompatConfig.ALLOW_HYBRID_MCA_VILLAGERS.get() || !data.isSupernatural() || data.isWerewolf()) {
-            mca.setData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get(),
-                    new VillagerSupernaturalData(SupernaturalAlignment.WEREWOLF, Math.max(1, data.factionLevel()), 0, 0, true, data.curedBefore()));
+            VillagerSupernaturalData updated = data.isWerewolf()
+                    ? data.withTransformed(true)
+                    : data.withAlignment(SupernaturalAlignment.WEREWOLF, 1).withTransformed(true);
+            if (updated.factionLevel() < 1) {
+                updated = updated.withFactionLevel(1);
+            }
+            mca.setData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get(), updated);
         }
         cir.setReturnValue(null);
     }

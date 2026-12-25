@@ -7,10 +7,6 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.UUID;
 
-/**
- * Decides whether MCA should leave a player to the vanilla player renderer so that Werewolves can
- * draw its werewolf form instead of the two renderers hiding each other.
- */
 public final class WerewolvesMcaRendering {
     private WerewolvesMcaRendering() {
     }

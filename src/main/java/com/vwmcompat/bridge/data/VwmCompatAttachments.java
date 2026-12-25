@@ -23,6 +23,15 @@ public final class VwmCompatAttachments {
             ATTACHMENT_TYPES.register("villager_curses", () ->
                     AttachmentType.builder(() -> VillagerCursesData.EMPTY)
                             .serialize(VillagerCursesData.MAP_CODEC)
+                            .sync(VillagerCursesData.STREAM_CODEC)
+                            .build()
+            );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<VillagerWitchData>> VILLAGER_WITCH =
+            ATTACHMENT_TYPES.register("villager_witch", () ->
+                    AttachmentType.builder(() -> VillagerWitchData.EMPTY)
+                            .serialize(VillagerWitchData.MAP_CODEC)
+                            .sync(VillagerWitchData.STREAM_CODEC)
                             .build()
             );
 

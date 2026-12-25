@@ -13,13 +13,6 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * MCA replaces the vanilla player model with its own model, while Werewolves hides the model of
- * transformed players, leaving transformed werewolves invisible. The actual per-player fix lives in
- * {@code com.vwmcompat.bridge.mixin.wm.WerewolvesMcaPlayerRenderMixin}; this client listener removes
- * the broad {@code playerRendererBlacklist} workaround that earlier builds wrote and silences
- * Werewolves' outdated one-time MCA warning.
- */
 public final class WerewolvesMcaRendererFix {
     private static final String BLOCK_PLAYER = "block_player";
 

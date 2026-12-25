@@ -5,6 +5,7 @@ import com.vwmcompat.bridge.ModPresence;
 import com.vwmcompat.bridge.adapter.BridgeAdapters;
 import com.vwmcompat.bridge.data.VillagerCursesData;
 import com.vwmcompat.bridge.data.VillagerSupernaturalData;
+import com.vwmcompat.bridge.data.VillagerWitchData;
 import com.vwmcompat.bridge.data.VwmCompatAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -80,20 +81,30 @@ public final class VwmCompatCommands {
                 .orElseThrow();
         VillagerSupernaturalData sup = target.getData(VwmCompatAttachments.VILLAGER_SUPERNATURAL.get());
         VillagerCursesData curses = target.getData(VwmCompatAttachments.VILLAGER_CURSES.get());
+        VillagerWitchData witch = target.getData(VwmCompatAttachments.VILLAGER_WITCH.get());
         String prof = target.getVillagerData().profession().unwrapKey()
                 .map(k -> k.identifier().toString())
                 .orElse("unknown");
         source.sendSuccess(() -> Component.literal(String.format(
-                "[MCA Villager] %s | prof=%s | alignment=%s (lvl=%d, transformed=%s, curedBefore=%s) | petrified=%s | curses=%s | vampireVillage=%s",
+                "[MCA Villager] %s | prof=%s | alignment=%s (lvl=%d, blood=%d, curing=%d, sang=%d, transformed=%s, curedBefore=%s) | witch=%s (lvl=%d, infusion=%s, coven=%s, leader=%s) | petrified=%s | curses=%s | vampireVillage=%s | hunterVillage=%s",
                 target.getName().getString(),
                 prof,
                 sup.alignment().name(),
                 sup.factionLevel(),
+                sup.bloodLevel(),
+                sup.curingTicks(),
+                sup.sanguinareTicks(),
                 sup.transformed(),
                 sup.curedBefore(),
+                witch.isWitch(),
+                witch.witchLevel(),
+                witch.infusionId(),
+                witch.covenMember(),
+                witch.hasCovenLeader() ? witch.covenLeaderUuid() : "none",
                 BridgeAdapters.forbiddenMagic().isPetrified(target),
                 curses.activeCurses().keySet(),
-                BridgeAdapters.vampirism().isInVampireVillage(target)
+                BridgeAdapters.vampirism().isInVampireVillage(target),
+                BridgeAdapters.vampirism().isInHunterVillage(target)
         )).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         return 1;
     }

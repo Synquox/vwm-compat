@@ -2,6 +2,7 @@ package com.vwmcompat.bridge.compat.mca;
 
 import com.vwmcompat.bridge.adapter.GuardTargetHook;
 import com.vwmcompat.bridge.adapter.IMcaAdapter;
+import com.vwmcompat.bridge.adapter.VillagerSocialHook;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -44,6 +45,8 @@ public final class GuardedMcaAdapter implements IMcaAdapter {
     @Override
     public void init() {
         GuardTargetHook.setOverridePredicate(GuardTargetCoordinator::evaluate);
+        VillagerSocialHook.setHandler(VillagerSocialCoordinator.INSTANCE);
+        NeoForge.EVENT_BUS.register(VillagerSocialCoordinator.INSTANCE);
         NeoForge.EVENT_BUS.register(new McaCommonLifecycleHandler());
     }
 }

@@ -7,6 +7,10 @@
     "fm.LichdomLevelingMixin",
     "jm.VillagerWerewolfHandlerMixin",
     "mca.GuardEnemiesSensorMixin",
+    "mca.VillagerCommandHandlerMixin",
+    "mca.VillagerEntityMCACombatMixin",
+    "mca.VillagerEntityMCATradeMixin",
+    "mca.VillagerTasksMCAMixin",
     "vj.VampireEventsGarlicMixin",
     "vm.ExtendedCreatureMixin",
     "vm.PlayerDimensionsMixin"
